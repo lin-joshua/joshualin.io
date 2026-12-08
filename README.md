@@ -30,7 +30,7 @@ assets/css/
 
 assets/js/
   scrollbar.js      the slim scrollbar on every page
-  sky.js            Gargantua behind the pages, and the fall from one page to the next
+  sky.js            Gargantua behind the pages, kept still from one page to the next
   gargantua.js      the black hole: its light traced through curved space
   starfield.js      a still night sky, only where sky.js cannot draw (no WebGL 2)
   vendor/three.min.js  three.js, only the parts the site uses (see "three.js")
@@ -147,46 +147,37 @@ canvas (`assets/js/starfield.js`): faint stars, a galaxy's band crossed by
 lanes of dust, and a few galaxies beyond it, all very dim and darker still
 behind the column of text.
 
-### Falling in
+### From page to page
 
-Leaving a page for another page of the site, the reader falls into
-Gargantua, and the next page fades in from the dark (`createFall` in
-`gargantua.js`). The page's words fade away, the view turns to face the
-hole, and the reader falls from rest, as a stone let go would: slowly at
-first, then faster and faster. The path is a free fall in the curved space
-of the spinning hole, from rest, with no angular momentum: the spin drags the
-reader round it, faster near the horizon. Each frame traces a ray for every
-pixel, from where the reader is and as fast as they are going, so the hole
-and its disk are seen with the aberration and Doppler shift of the reader's
-own speed, which nears the speed of light. The stars' light is bent
-round the hole: they crowd round the shadow, show twice, and brighten where
-it magnifies the sky.
+Following a link to another page of the site, the sky stays where it is and
+the words change in one sweep from left to right. A soft edge crosses the
+column: the old page's words give way behind it and the new page's come in
+behind it, while both drift 12 pixels to the right. The sweep eases in and
+out and takes 460 ms (`site.css`, "From page to page"). Where the browser can
+show both pages at once (a cross-document view transition), the column of
+each page is captured on its own and the sky behind it does not move;
+elsewhere only the new page's words sweep in. With reduced motion the page
+changes at once.
 
-The fall's time is chosen rather than worked out: it is played as fast as
-it can be at first, so that it is seen to gather speed, and slower near the
-hole, so that the last plunge can be seen at all (`FALL_KNEE` in
-`gargantua.js`). From 26 M it takes about 3 seconds. A click or a key skips
-to the end; with reduced motion the view only fades. Links to other sites,
-links within the page, and clicks with a key held go at once.
-
-A page that the fall leads to fades in from the dark if the page fallen from
-left it a mark in `sessionStorage` (the line in the `<head>` of each page,
-and `html.is-arriving` in `site.css`); a new page of the site needs the same
-line. Coming back with the browser's back button, the page is as it was
-before the fall.
-
-On the pages, `?debug` gives `window.__sky`, with `fallIn(() => {})` to start
-the fall without leaving, `DEBUG.fallTime = 3` to hold it 3 seconds in, and
-`land()` to end it, for the browser console.
+A new page's sky is not drawn at once: its shaders are compiled and its
+picture traced, about 0.2 seconds on an Apple M4 Pro. So the page left keeps
+a picture of its sky in `sessionStorage`, with the time of its gas, and the
+new page shows it behind its own sky until that is drawn and has faded in
+over it (`keepSnapshot` in `sky.js`, and `html.has-sky-snapshot`). The gas
+takes its time on from there, and its noise comes from a fixed seed, so the
+two pictures match. In the picture kept, the light is held behind the column
+down to the foot of the window, so that a longer page's words are readable
+over it; on a shorter page, the sky below the text brightens a little as the
+page's own sky fades in. The line in the `<head>` of each page reads the
+picture before the page is first shown; a new page of the site needs the
+same line.
 
 ### How much it draws
 
 On an Apple M4 Pro, in a window 1440 by 900 CSS pixels drawn at 1.5 pixels
 per CSS pixel, a frame takes about half a millisecond of the graphics chip,
 30 times a second; tracing the picture takes about 6 milliseconds in all,
-spread over the first frames. Falling, every pixel is traced every frame, at
-no more than 1 pixel per CSS pixel, about 3.5 milliseconds a frame for those
-3 seconds, and fewer pixels if frames run late.
+spread over the first frames.
 
 An old phone's graphics chip can be a hundred times slower than that. A
 frame that runs long holds up more than the sky: the browser's own drawing
@@ -197,15 +188,8 @@ a thirtieth of a second (`FRAME_BUDGET` in `sky.js`):
   small, and each is twice as large as the last while frames keep to time.
   Once one is late, the strips are about as large as fit, and grow no more
   (`tune`).
-- The fall starts with about as many pixels as the chip traced in a frame
-  on time, so a slow chip's first frames do not stall. It draws fewer if its
-  frames still run late.
 - The shaders are compiled before their first use, off the page's own
-  thread where the browser can. The fall's shader is compiled once the
-  picture shows, so that following a link does not wait for it.
-- The listeners that skip to the end of a fall can stop a touch or the
-  wheel, so while they are there, the browser waits for the page's script
-  before it scrolls. They are there only during the fall.
+  thread where the browser can.
 - A phone's browser may take the graphics chip away from a page, as when it
   is in the background, and give it back later. The sky then fades to the
   plain background, and is traced afresh once the chip is back.
