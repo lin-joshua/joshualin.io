@@ -28,28 +28,24 @@
 // the column, and below the text on a short page, the hole is as bright as
 // the camera's exposure shows it.
 //
-// Leaving the page for another page of the site, the reader falls into the
-// hole, as from the library: they turn
-// to face it and fall from rest, each frame tracing a ray for every pixel
-// from where they are and as fast as they are going, until the view goes
-// dark at the horizon. The fall is shown at the library's pace, and from
-// here takes about 3 seconds. A click or a key skips to the end; with
-// reduced motion the view only fades.
+// Following a link to another page of the site, the sky stays where it is:
+// the page leaves a picture of it, and the time of its gas, for the next
+// (see "From page to page"). Only the words change (site.css).
 //
 // Without WebGL 2, the page keeps the still night sky of starfield.js.
 
 import * as THREE from "three";
 import {
   EXPOSURE, INCLINATION, KERR_GLSL, LIGHT_GLSL, STARS_GLSL, TRACE_VERTEX,
-  colourTable, createFall, placeViewer, temperatureTable, viewerUniforms
+  colourTable, placeViewer, temperatureTable, viewerUniforms
 } from "./gargantua.js";
 
 THREE.ColorManagement.enabled = false;
 
 const root = document.documentElement;
-// ?debug: window.__sky holds fallIn and land, and DEBUG.fallTime holds the
-// fall at that moment, in seconds.
-const DEBUG = new URLSearchParams(location.search).has("debug") ? { fallTime: null } : null;
+// ?debug: window.__sky holds the clock, to set the gas going idle at once
+// (see "Idle").
+const DEBUG = new URLSearchParams(location.search).has("debug");
 const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 let reduceMotion = motionQuery.matches;
 
@@ -66,13 +62,11 @@ const MIN_WIDTH = 66;
 const HOLE_DROP = 0.22;
 // Pixels per CSS pixel. At rest the picture is drawn at up to 1.5: the thin
 // rings of light that hug the shadow stay sharp, and a frame costs little,
-// as it only looks the picture up. Falling, every pixel is traced every
-// frame, at no more than 1, as the library's fall is.
+// as it only looks the picture up.
 const REST_DENSITY = Math.min(window.devicePixelRatio || 1, 1.5);
-const FALL_DENSITY = Math.min(window.devicePixelRatio || 1, 1);
 
 // ---------- Keeping frames short ----------
-// While the picture is traced, and while falling, a frame should take no
+// While the picture is traced, a frame should take no
 // more than FRAME_BUDGET milliseconds (30 frames a second), however slow the
 // graphics chip. An old phone's chip can be a hundred times slower than a
 // desktop's. A frame that runs long also holds up the browser's own drawing
@@ -105,14 +99,20 @@ const IDLE_AFTER = 60000;       // ms without input
 const SLOW_DOWN = 3;            // s to come to a standstill
 const SPEED_UP = 0.8;           // s to get going again
 
-// ---------- Falling in ----------
-const FALL_TURN = 1.1;          // s to turn and face the hole, as in the library
-const TEXT_FADE = 0.45;         // s, as the words fade (site.css, .is-falling)
+// ---------- From page to page ----------
+// Following a link to another page of the site, the page keeps a picture of
+// its sky in sessionStorage, SNAPSHOT_WIDTH pixels wide at most, with the
+// time of its gas. The next page shows the picture behind its own sky
+// (site.css, html.has-sky-snapshot) until that is drawn, and takes the
+// gas's time on from there, so the sky does not change. A line in each
+// page's <head> reads it before the page is first shown.
+const SNAPSHOT_KEY = "sky-snapshot";
+const SNAPSHOT_WIDTH = 1600;
+const SNAPSHOT_FRESH = 10000;   // ms; an older picture is not used
 
 const SKY_GLSL = /* glsl */ `
   uniform vec4 uText;           // the column of text: left, bottom, right, top, in pixels
   uniform float uFeather;
-  uniform float uTextShow;      // 1 while the words show; 0 once they have faded
   const float EXPOSURE = ${EXPOSURE.toFixed(3)};
   const float CAP = ${CAP.toFixed(3)};
 
@@ -126,7 +126,7 @@ const SKY_GLSL = /* glsl */ `
   vec3 behindText(vec3 c) {
     vec2 p = gl_FragCoord.xy;
     vec2 outside = max(max(uText.xy - p, p - uText.zw), 0.0);
-    float m = (1.0 - smoothstep(0.0, uFeather, length(outside))) * uTextShow;
+    float m = (1.0 - smoothstep(0.0, uFeather, length(outside)));
     float peak = max(c.r, max(c.g, c.b));
     float held = peak / (1.0 + peak * (1.0 / CAP - 1.0));
     return c * mix(1.0, held / max(peak, 1e-5), m);
@@ -183,35 +183,21 @@ const LIGHT_FRAGMENT = /* glsl */ `
   }
 `;
 
-// Falling: every pixel traced afresh, from where the viewer is and as fast
-// as it is going.
-const FALL_FRAGMENT = /* glsl */ `
-  precision highp float;
-  precision highp int;
-  uniform highp sampler3D uNoise;
-  uniform float uTime;
-  ${KERR_GLSL}
-  ${LIGHT_GLSL}
-  ${STARS_GLSL}
-  ${SKY_GLSL}
-  void main() {
-    vec4 sky;
-    vec4 hit = kerrTrace(looking(), U_FAR, sky);
-    vec3 dx = dFdx(sky.xyz);
-    vec3 dy = dFdy(sky.xyz);
-    vec3 light = vec3(0.0);
-    if (hit.x > 0.5) light = bhLight(hit);
-    else if (hit.x > -0.5) light = bhStars(sky.xyz, dx, dy, sky.w);
-    gl_FragColor = vec4(behindText(expose(min(light, vec3(4000.0)))), 1.0);
-  }
-`;
-
 // The noise the disk's gas is drawn from, as in the library: a small tiling
-// block of random values that the graphics chip blends between.
+// block of random values that the graphics chip blends between. The values
+// come from a fixed seed, so that every page draws the same gas, and the
+// sky does not change from page to page.
 function noiseBlock() {
   const N = 32;
   const data = new Uint8Array(N * N * N);
-  for (let i = 0; i < data.length; i++) data[i] = Math.floor(Math.random() * 256);
+  let seed = 0x9e3779b9;
+  for (let i = 0; i < data.length; i++) {
+    // mulberry32
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    data[i] = ((t ^ (t >>> 14)) >>> 0) >>> 24;
+  }
   const texture = new THREE.Data3DTexture(data, N, N, N);
   texture.format = THREE.RedFormat;
   texture.minFilter = texture.magFilter = THREE.LinearFilter;
@@ -222,28 +208,18 @@ function noiseBlock() {
 }
 
 const ease = (t) => t * t * (3 - 2 * t);
-const smoothstep = (x, a, b) => ease(Math.min(1, Math.max(0, (x - a) / (b - a))));
 
 function createSky() {
   const canvas = document.createElement("canvas");
   canvas.className = "sky";
   canvas.setAttribute("aria-hidden", "true");
   document.body.insertBefore(canvas, document.body.firstChild);
-  let veil = document.querySelector(".fall-veil");
-  if (!veil) {
-    veil = document.createElement("div");
-    veil.className = "fall-veil";
-    veil.setAttribute("aria-hidden", "true");
-    document.body.appendChild(veil);
-  }
   const shell = document.querySelector(".page-shell");
 
   // The graphics are set up the first time the sky shows.
   let gl = null;
   let failed = false;
   let running = false;
-  let fall = null;
-  let fallPath = null;
   // The gas's own time; when a frame was last drawn; whether the canvas is to
   // be sized for rest, and whether a frame is owed, at the next frame.
   // How fast the gas moves, 0 to 1 (see "Idle"), and when the reader last
@@ -287,14 +263,12 @@ function createSky() {
       uTime: { value: 0 },
       uText: { value: new THREE.Vector4(0, 0, -1, -1) },
       uFeather: { value: FEATHER },
-      uTextShow: { value: 1 },
       uSize: { value: new THREE.Vector2(1, 1) },
       uTan: { value: new THREE.Vector2(1, 1) },
       uView: { value: new THREE.Matrix3() }
     };
     const still = viewerUniforms();
     placeViewer(still, DISTANCE, Math.cos(INCLINATION), 0, 0, 0);
-    const moving = viewerUniforms();
 
     const camera = new THREE.Camera();
     const pass = (fragmentShader, uniforms) => {
@@ -313,10 +287,9 @@ function createSky() {
     const picture = { value: null };
     const trace = pass(TRACE_FRAGMENT, still);
     const light = pass(LIGHT_FRAGMENT, { uPicture: picture, uPictureScale: { value: new THREE.Vector2(1, 1) } });
-    const falling = pass(FALL_FRAGMENT, moving);
 
     return {
-      renderer, shared, moving, camera, trace, light, falling, picture,
+      renderer, shared, camera, trace, light, picture,
       // The picture shown, and the one being traced, which replaces it once
       // it is done.
       shown: null,
@@ -326,18 +299,13 @@ function createSky() {
       height: 0,
       density: 0,
       pitch: 0,
-      // Whether the shaders for the picture are compiled, and whether the
-      // fall's is being compiled.
+      // Whether the shaders for the picture are compiled.
       compiled: false,
-      fallCompiling: false,
       // Pixels to trace in the next frame (see "Keeping frames short"), how
       // many the last frame traced, and whether a frame has yet run late.
       budget: TRACE_START,
       traced: 0,
-      limited: false,
-      // While falling, the resolution may step down if frames run late.
-      fallScale: 1,
-      late: 0
+      limited: false
     };
   }
 
@@ -360,17 +328,6 @@ function createSky() {
       gl.compiled = true;
       wake();
     });
-  }
-
-  // The fall's shader is compiled once the picture shows and the page is
-  // quiet, so that following a link starts the fall at once, rather than
-  // after the wait for it.
-  function prepareFall() {
-    if (gl.fallCompiling) return;
-    gl.fallCompiling = true;
-    const go = () => gl.renderer.compileAsync(gl.falling.scene, gl.camera);
-    if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 2000 });
-    else setTimeout(go, 500);
   }
 
   function picturePlan(width, height) {
@@ -444,7 +401,7 @@ function createSky() {
     gl.next = null;
     gl.picture.value = gl.shown.texture;
     canvas.classList.add("is-drawn");
-    prepareFall();
+    dropSnapshot();
   }
 
   // After a frame that traced gl.traced pixels in ms, the budget for the
@@ -495,14 +452,11 @@ function createSky() {
     gl.shared.uFeather.value = FEATHER * d;
   }
 
-  function draw(now) {
+  // toFoot: the light is held behind the column down to the foot of the
+  // window, however short the text (see keepSnapshot).
+  function draw(now, toFoot = false) {
     placeColumn();
-    if (fall && !fall.quick) {
-      stepFall(now);
-      gl.renderer.setRenderTarget(null);
-      gl.renderer.render(gl.falling.scene, gl.camera);
-      return;
-    }
+    if (toFoot) gl.shared.uText.value.y = 0;
     if (!gl.shown) return;
     gl.light.uniforms.uPictureScale.value.set(gl.shown.width / gl.width, gl.shown.height / gl.height);
     gl.renderer.setRenderTarget(null);
@@ -527,24 +481,6 @@ function createSky() {
       gl.traced = 0;
     }
     clock.lastFrame = now;
-    if (fall) {
-      if (fall.quick) {
-        stepFall(now);
-      } else if (now - clock.lastDraw >= 1000 / 60 - 4) {
-        // At most 60 frames a second. A canvas is cleared when its size is
-        // set, so it is sized here, just before it is drawn.
-        if (!fall.sized) {
-          size(FALL_DENSITY * gl.fallScale);
-          fall.sized = true;
-        } else {
-          adjustFall(now - clock.lastDraw);
-        }
-        advance(now);
-        draw(now);
-      }
-      if (fall && !fall.done) schedule();
-      return;
-    }
     if (!showing() || !gl.compiled) return;
     if (clock.rest) {
       rest();
@@ -579,12 +515,12 @@ function createSky() {
   window.addEventListener("focus", () => {
     unwatched = false;
     clock.input = performance.now();
-    if (gl && !fall) wake();
+    if (gl) wake();
   });
   for (const type of ["pointermove", "pointerdown", "wheel", "keydown", "touchstart", "scroll"]) {
     window.addEventListener(type, () => {
       clock.input = performance.now();
-      if (gl && !fall && !running && showing()) schedule();
+      if (gl && !running && showing()) schedule();
     }, { capture: true, passive: true });
   }
 
@@ -602,6 +538,7 @@ function createSky() {
       if (!gl) {
         failed = true;
         canvas.remove();
+        root.classList.remove("has-sky-snapshot");
         if (window.drawStarfield) window.drawStarfield();
         return;
       }
@@ -629,129 +566,71 @@ function createSky() {
       gl.shown = gl.next = null;
       gl.picture.value = null;
       gl.compiled = false;
-      gl.fallCompiling = false;
       gl.traced = 0;
       compile();
     });
   }
 
-  // ---------- Falling in ----------
-  // then() is called once the view has gone dark.
-  function fallIn(then) {
-    if (fall) return;
-    const quick = reduceMotion || !gl || !showing();
-    if (!quick && !fallPath) fallPath = createFall(DISTANCE);
-    fall = { start: performance.now(), then, done: false, skip: null, quick, sized: false };
-    root.classList.add("is-falling");
-    veil.classList.remove("is-lifting");
-    listenForSkip(true);
-    if (!quick) {
-      // Falling, every pixel is traced every frame. The fall starts with
-      // about as many as the chip traced in a frame, on time, while making
-      // the picture, so that a slow chip's first frames do not stall.
-      const pixels = canvas.clientWidth * canvas.clientHeight * FALL_DENSITY * FALL_DENSITY;
-      gl.fallScale = Math.min(1, Math.max(0.5, Math.sqrt(gl.budget / pixels)));
-      gl.late = 0;
-    }
-    schedule();
-  }
-
-  function stepFall(now) {
-    const t = DEBUG?.fallTime ?? (now - fall.start) / 1000;
-    let dark;
-    if (fall.quick) {
-      dark = t / 0.35;
-    } else {
-      const state = fallPath.at(t);
-      placeViewer(gl.moving, state.r, state.mu, state.phi, state.vr, state.vth);
-      aim(gl.pitch * (1 - ease(Math.min(1, t / FALL_TURN))));
-      gl.shared.uTextShow.value = 1 - smoothstep(t, 0, TEXT_FADE);
-      // Dark by the horizon, as in the library.
-      dark = 1 - smoothstep(state.r, fallPath.end + 0.03, 2.6);
-    }
-    if (fall.skip !== null) dark = Math.max(dark, (now - fall.skip) / 300);
-    dark = Math.min(1, dark);
-    veil.style.opacity = dark.toFixed(3);
-    if (dark >= 1 && !fall.done) {
-      fall.done = true;
-      fall.then();
-    }
-  }
-
-  // Falling, every pixel is traced every frame: if frames keep running late,
-  // fewer pixels are drawn, about as many fewer as the frames were late, down
-  // to half as many across. ms is the time since the last frame drawn. A
-  // frame far longer than any trace (the tab was hidden, say) is passed over.
-  function adjustFall(ms) {
-    if (ms > 1000) return;
-    if (ms > FRAME_BUDGET * LATE) gl.late++;
-    else gl.late = Math.max(0, gl.late - 1);
-    if (gl.late >= 2 && gl.fallScale > 0.5) {
-      gl.fallScale = Math.max(0.5, gl.fallScale * Math.min(0.8, Math.sqrt(FRAME_BUDGET / ms)));
-      gl.late = 0;
-      size(FALL_DENSITY * gl.fallScale);
-    }
-  }
-
-  // Back from a fall, as if it had not happened. With reveal, the dark then
-  // lifts from what is showing; without, it goes at once.
-  function land({ reveal = false } = {}) {
-    fall = null;
-    listenForSkip(false);
-    root.classList.remove("is-falling");
-    veil.classList.toggle("is-lifting", reveal);
-    veil.style.opacity = "0";
-    if (gl) {
-      gl.shared.uTextShow.value = 1;
-      wake();
-    }
-  }
-
-  // While falling, the pointer and the keys do nothing but skip to the end;
-  // keys held with Cmd, Ctrl or Alt still reach the browser.
-  function skipFall(event) {
-    if (!fall || fall.done) return;
-    if (event.type === "keydown" && (event.metaKey || event.ctrlKey || event.altKey)) return;
-    event.stopPropagation();
-    if (event.cancelable) event.preventDefault();
-    if (event.type === "pointermove") return;
-    if (fall.skip === null) fall.skip = performance.now();
-  }
-  // These listeners can cancel a touch or the wheel, so while they are there
-  // the browser must wait for the page's script before it scrolls. They are
-  // there only during a fall, when there is nothing to scroll.
-  function listenForSkip(on) {
-    for (const type of ["pointerdown", "pointermove", "wheel", "keydown", "touchstart"]) {
-      if (on) window.addEventListener(type, skipFall, { capture: true, passive: false });
-      else window.removeEventListener(type, skipFall, { capture: true });
-    }
-  }
-
-  // Leaving for another page of the site, the reader falls in first, and
-  // the page they go to fades in from the dark (it reads the mark left
-  // here). Links that open elsewhere, or are clicked with a key held, go at
-  // once, as do links within the page.
+  // ---------- From page to page ----------
+  // Following a link to another page of the site, the page keeps a picture
+  // of its sky for the next (see SNAPSHOT_KEY). It is drawn afresh here,
+  // since the canvas keeps nothing once it has been shown, and copied
+  // smaller, which the next page's sky soon covers. The light is held
+  // behind the column down to the foot of the window, since the next
+  // page's text may run further than this page's: its words are then
+  // readable before its own sky is drawn. Links that open
+  // elsewhere, or are clicked with a key held, keep nothing, as do links
+  // within the page.
   document.addEventListener("click", (event) => {
-    if (event.defaultPrevented || !showing() || failed) return;
+    if (event.defaultPrevented || !gl || !gl.shown || !showing()) return;
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const link = event.target instanceof Element && event.target.closest("a[href]");
     if (!link || (link.target && link.target !== "_self") || link.hasAttribute("download")) return;
     const url = new URL(link.href, location.href);
     if (url.origin !== location.origin) return;
     if (url.pathname === location.pathname && url.search === location.search) return;
-    event.preventDefault();
-    if (fall) return;
-    fallIn(() => {
-      try { sessionStorage.setItem("arriving-from-fall", String(Date.now())); } catch (error) {}
-      location.assign(url.href);
-    });
+    keepSnapshot();
   });
 
-  // Coming back with the browser's back button, the page may be shown as it
-  // was left, fallen in: put the reader back where they stood.
-  window.addEventListener("pageshow", (event) => {
-    if (event.persisted) land();
-  });
+  function keepSnapshot() {
+    try {
+      draw(performance.now(), true);
+      const scale = Math.min(1, SNAPSHOT_WIDTH / canvas.width);
+      const copy = document.createElement("canvas");
+      copy.width = Math.max(1, Math.round(canvas.width * scale));
+      copy.height = Math.max(1, Math.round(canvas.height * scale));
+      copy.getContext("2d").drawImage(canvas, 0, 0, copy.width, copy.height);
+      sessionStorage.setItem(SNAPSHOT_KEY, JSON.stringify({
+        url: copy.toDataURL("image/jpeg", 0.9),
+        width: window.innerWidth,
+        time: Date.now(),
+        elapsed: clock.elapsed
+      }));
+    } catch (error) {
+      // Too large to keep, say: the next page draws its sky as on any visit.
+    }
+  }
+
+  // Arriving from another page of the site, the gas takes its time on from
+  // the picture that page kept, as if it had moved on all along.
+  function takeSnapshotTime() {
+    try {
+      const kept = JSON.parse(sessionStorage.getItem(SNAPSHOT_KEY));
+      sessionStorage.removeItem(SNAPSHOT_KEY);
+      const since = Date.now() - kept.time;
+      if (since >= 0 && since < SNAPSHOT_FRESH && Number.isFinite(kept.elapsed)) {
+        clock.elapsed = kept.elapsed + (reduceMotion ? 0 : since / 1000);
+      }
+    } catch (error) {}
+  }
+
+  // Once this page's sky has faded in over the picture kept by the last
+  // page, the picture goes (site.css, the sky's fade).
+  function dropSnapshot() {
+    if (root.classList.contains("has-sky-snapshot")) {
+      setTimeout(() => root.classList.remove("has-sky-snapshot"), 600);
+    }
+  }
 
   let resizing = null;
   window.addEventListener("resize", () => {
@@ -759,7 +638,7 @@ function createSky() {
     resizing = setTimeout(() => {
       if (!gl) return;
       measureColumn();
-      if (!fall) wake();
+      wake();
     }, 150);
   });
   // The hold behind the words follows them as the page scrolls; at reduced
@@ -774,15 +653,9 @@ function createSky() {
     if (gl) wake();
   });
 
+  takeSnapshotTime();
   wake();
-  if (DEBUG) window.__sky = { DEBUG, clock, fallIn, land, get fallPath() { return fallPath; } };
-  return {
-    fallIn,
-    land,
-    wake,
-    // Whether the sky can fall: it is drawn, and showing.
-    get ready() { return Boolean(gl && !failed && showing()); }
-  };
+  if (DEBUG) window.__sky = { clock };
 }
 
-export const sky = createSky();
+createSky();

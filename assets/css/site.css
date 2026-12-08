@@ -150,46 +150,125 @@ body {
   }
 }
 
-/* Leaving a page for another, the view falls into the black hole (sky.js,
-   and space.js in the library): the page's words fade away, then the view
-   goes dark, and the next page fades in from the dark. */
-.fall-veil {
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  background: #000;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.fall-veil.is-lifting {
-  transition: opacity 1100ms ease 100ms;
-}
-
-:root.is-falling .page-shell,
-:root.is-falling .scrollbar {
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 450ms ease;
-}
-
-/* Arriving from a fall into the black hole, a page fades in from the dark
-   the fall ended in. A line in the page's <head> adds the class, from a mark
-   the page fallen from leaves in sessionStorage. */
-html.is-arriving::after {
+/* From page to page. The sky stays where it is: until a page's own sky is
+   drawn, it shows the picture of the sky that the last page kept (sky.js,
+   "From page to page"), and its sky fades in over it quickly. A line in the
+   page's <head> sets the classes and --sky-snapshot. */
+html.has-sky-snapshot::before {
   content: "";
   position: fixed;
-  inset: 0;
-  z-index: 40;
-  background: #000;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
   pointer-events: none;
-  animation: arrive 1100ms ease 100ms both;
+  background: var(--sky-snapshot) 0 0 / 100% 100% no-repeat;
 }
 
-@keyframes arrive {
-  from {
-    opacity: 1;
+html.has-sky-snapshot .sky {
+  transition-duration: 250ms;
+}
+
+/* The words change in one sweep from left to right. A soft edge crosses the
+   column: the old page's words give way behind it, the new page's come in
+   behind it, and both drift a few pixels to the right as it passes, so the
+   eye follows one motion rather than an exit and an entrance. The sweep
+   eases in and out, and takes under half a second.
+
+   Where the browser can show both pages at once (a cross-document view
+   transition), the column of each page is captured on its own ("page"), and
+   the sky behind (the root) does not move. Elsewhere only the new page's
+   words sweep in; a line in the page's <head> tells the two apart
+   (html.is-arriving stays only without a view transition). */
+:root {
+  --sweep: 460ms;
+  --sweep-ease: cubic-bezier(0.65, 0, 0.35, 1);
+  /* The mask is 2.5 times the column's width, so its soft edge, a quarter
+     of the column wide, starts beyond the column's left and ends beyond its
+     right. */
+  --sweep-size: 250% 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
   }
+
+  .page-shell {
+    view-transition-name: page;
+  }
+
+  /* The sky: the new page's (or the picture the last page kept) is the
+     same as the old, which fades out slowly over it, so that the small
+     difference in how far the light is held behind the words is not seen. */
+  ::view-transition-old(root),
+  ::view-transition-new(root),
+  ::view-transition-old(page),
+  ::view-transition-new(page) {
+    mix-blend-mode: normal;
+  }
+
+  ::view-transition-old(root) {
+    z-index: 1;
+    animation: sky-fade var(--sweep) linear both;
+  }
+
+  ::view-transition-new(root) {
+    animation: none;
+  }
+
+  ::view-transition-group(page) {
+    animation-duration: var(--sweep);
+    animation-timing-function: var(--sweep-ease);
+  }
+
+  ::view-transition-old(page) {
+    mask-image: linear-gradient(90deg, transparent 45%, #000 55%);
+    mask-size: var(--sweep-size);
+    mask-repeat: no-repeat;
+    animation: sweep var(--sweep) var(--sweep-ease) both, drift-out var(--sweep) var(--sweep-ease) both;
+  }
+
+  ::view-transition-new(page) {
+    mask-image: linear-gradient(90deg, #000 45%, transparent 55%);
+    mask-size: var(--sweep-size);
+    mask-repeat: no-repeat;
+    animation: sweep var(--sweep) var(--sweep-ease) both, drift-in var(--sweep) var(--sweep-ease) both;
+  }
+
+  html.is-arriving .page-shell {
+    mask-image: linear-gradient(90deg, #000 45%, transparent 55%);
+    mask-size: var(--sweep-size);
+    mask-repeat: no-repeat;
+    animation: sweep var(--sweep) var(--sweep-ease) both, drift-in var(--sweep) var(--sweep-ease) both;
+  }
+}
+
+/* The soft edge moves from beyond the column's left to beyond its right. */
+@keyframes sweep {
+  from {
+    mask-position: 100% 0;
+  }
+  to {
+    mask-position: 0 0;
+  }
+}
+
+@keyframes drift-out {
+  to {
+    translate: 12px 0;
+  }
+}
+
+@keyframes drift-in {
+  from {
+    translate: -12px 0;
+  }
+}
+
+@keyframes sky-fade {
   to {
     opacity: 0;
   }

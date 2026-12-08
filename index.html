@@ -11,16 +11,24 @@
     <!-- Hide the browser's scrollbar before the first paint; assets/js/scrollbar.js draws a slim one. -->
     <script>document.documentElement.classList.add("custom-scrollbar");</script>
     <script>
-      // Arriving from a fall into the black hole, from another page of the
-      // site: fade in from the dark (site.css). The page left the time it
-      // left as a mark.
+      // Arriving from another page of the site, the words sweep in, and the
+      // sky shows the picture of it that page kept until it is drawn here
+      // (sky.js, "From page to page", and site.css).
       try {
-        var fell = sessionStorage.getItem("arriving-from-fall");
-        if (fell) {
-          sessionStorage.removeItem("arriving-from-fall");
-          if (Date.now() - Number(fell) < 10000) document.documentElement.classList.add("is-arriving");
+        var kept = JSON.parse(sessionStorage.getItem("sky-snapshot"));
+        if (kept && Date.now() - kept.time < 10000) {
+          document.documentElement.classList.add("is-arriving");
+          if (kept.width === window.innerWidth && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(kept.url)) {
+            document.documentElement.classList.add("has-sky-snapshot");
+            document.documentElement.style.setProperty("--sky-snapshot", 'url("' + kept.url + '")');
+          }
         }
       } catch (error) {}
+      // With a view transition, the browser sweeps the words in itself
+      // (site.css); the page's own sweep is only for browsers without one.
+      window.addEventListener("pagereveal", function (event) {
+        if (event.viewTransition) document.documentElement.classList.remove("is-arriving");
+      });
     </script>
     <script src="./assets/js/scrollbar.js" defer></script>
     <!-- Gargantua behind the page (sky.js); the still starfield only if it cannot be drawn. -->
