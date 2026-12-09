@@ -8,7 +8,7 @@ GitHub Pages, at the domain in `CNAME`.
 
 | Address           | File             | What it is                                                     |
 | ----------------- | ---------------- | -------------------------------------------------------------- |
-| `/`               | `index.html`     | Home: a short introduction, over the centre of the Milky Way.  |
+| `/`               | `index.html`     | Home: a short introduction, over a photograph of the sky.      |
 | `/anthology.html` | `anthology.html` | Anthology: favourite music, books, films and quotes, as a list. |
 | `/library.html`   | `library.html`   | Forwards to the anthology, so old links still work.            |
 
@@ -33,15 +33,15 @@ assets/js/
   wallpaper.js      fades the picture in on a first visit; marks a link followed to another page
 
 assets/images/
-  galactic-center-*.avif, .jpg       the picture behind the pages, at three widths (see "The picture behind")
-  galactic-center-held-*.avif, .jpg  the same, its bright light eased down, behind the words
+  <name>-*.avif, .jpg       a picture that can go behind the pages, at three widths (see "The picture behind")
+  <name>-held-*.avif, .jpg  the same, its bright light eased down, behind the words
 
 assets/fonts/
   alegreya/         Alegreya and Alegreya SC, as Google Fonts serves them, with their licence
   lxgw-wenkai/      LXGW WenKai GB Screen, only the characters the site sets in it, with its licence
 
 tools/
-  wallpaper.py      rebuilds the picture in assets/images/ from its original (see "The picture behind")
+  wallpaper.py      lists the pictures, chooses the one the pages show, rebuilds them (see "The picture behind")
   fonts.py          rebuilds the small copy of LXGW WenKai, after adding Chinese text (see "Design")
 ```
 
@@ -88,26 +88,45 @@ each part go on working.
 
 ## The picture behind
 
-Behind the pages is the centre of the Milky Way: the bright core of the
-galaxy, orange behind its dust, crossed by dark lanes of dust, under a
-field of stars. It is fixed to the window, so the words scroll over it, and
-it is the same on every page. Its core sits low in the window, under the
-opening lines of a page; on a phone held upright, the picture is cut down
-to the part around the core (`site.css`, "The picture behind").
+Behind the pages is a photograph of the sky, fixed to the window, so the
+words scroll over it; it is the same on every page. There are several
+candidates, and the pages show one of them. Visitors cannot change it:
+which one they see is written into the pages.
 
-The original, `assets/images/Roman (Galactic Center).jpeg`, is 43442 by
-51739 pixels (808 MB). It is far too large to serve, or to keep in the
-repository, and `.gitignore` leaves it out. `tools/wallpaper.py` makes the
-copies the pages use, 1280, 1920 and 2560 pixels wide, as AVIF and as JPEG
-for browsers without AVIF; each browser fetches the one its window needs.
-To change how the picture is made, edit the script and run it again (it
-needs `uv`, and the original in its place):
+| Name              | Picture                     | Original in `assets/images/`   |
+| ----------------- | --------------------------- | ------------------------------ |
+| `galactic-center` | The centre of the Milky Way | `Roman (Galactic Center).jpeg` |
+| `orion-nebula`    | The Orion Nebula            | `Roman (Orion Nebula).jpeg`    |
+
+`tools/wallpaper.py` lists them and says which one is shown. To show
+another, `use` it; this rewrites the picture's markup in `index.html` and
+`anthology.html`, between the `Wallpaper` comments, and needs nothing but
+the copies already in the repository:
 
 ```bash
 uv run tools/wallpaper.py
+uv run tools/wallpaper.py use orion-nebula
 ```
 
-The picture is dimmed to 80% as a whole, so that it stays behind the words.
+Each candidate has its settings in `WALLPAPERS` in the script: how much it
+is dimmed, and the point kept in view where the window cuts the picture
+(`--focus`, and `--focus-narrow` under 600px wide). The Galactic Center
+keeps its orange core low in the window, under the opening lines of a page;
+the Orion Nebula keeps its bright heart there.
+
+The originals are far too large to serve, or to keep in the repository
+(the Galactic Center is 43442 by 51739 pixels, 808 MB), and `.gitignore`
+leaves them out. `build` makes the copies the pages use, 1280, 1920 and
+2560 pixels wide, as AVIF and as JPEG for browsers without AVIF; each
+browser fetches the one its window needs. To change how a picture is made,
+or to add a candidate, put its original in `assets/images/`, edit
+`WALLPAPERS`, and build it (it needs `uv`):
+
+```bash
+uv run tools/wallpaper.py build orion-nebula
+```
+
+Each picture is dimmed as a whole, so that it stays behind the words.
 Behind the column of text, and only there, the page shows a second copy
 whose bright light is eased down: no pixel is brighter than 0.066 in
 relative luminance, so the words, `#e8e6df`, stand out from it by at least
@@ -115,8 +134,9 @@ relative luminance, so the words, `#e8e6df`, stand out from it by at least
 changed, and every pixel keeps its colour. The copy fades out softly beyond
 the column, and below the text, so on a short page the picture under the
 words is as bright as elsewhere. Compressing the copy brightens a few
-single pixels again, up to 5.6 to 1 at worst; over the width of a letter's
-stroke, the words keep 7 to 1.
+single pixels again, down to about 5.5 to 1 at worst; over the width of a
+letter's stroke, the words keep 7 to 1. `build` reads each held copy back
+and prints these figures, for a new candidate to be checked against.
 
 The held copy is drawn where the other is, fixed to the window, inside a
 box that scrolls with the words, so no script has to follow the scroll.
@@ -130,11 +150,13 @@ seconds shows its plain background. Without JavaScript the picture shows
 as it loads.
 
 A window 1440 by 900 CSS pixels, drawn at 2 pixels per CSS pixel, fetches
-the 2560-pixel copies, about 2.6 MB as AVIF; 2560 is the widest, so a
-larger screen gets a slightly stretched picture rather than a heavier one.
-A dense field of stars is much like noise, so it compresses poorly: AVIF
-saves only about a fifth on JPEG here, and any lower quality smears the
-stars. The browser keeps the files, so the next page shows the picture at
+the 2560-pixel copies: about 2.6 MB as AVIF for the Galactic Center, and
+0.6 MB for the Orion Nebula. 2560 is the widest, so a larger screen gets a
+slightly stretched picture rather than a heavier one. A dense field of
+stars is much like noise, so it compresses poorly: AVIF saves only about a
+fifth on JPEG for the Galactic Center, and any lower quality smears the
+stars. Only the copies of the picture shown are fetched; the other
+candidates' copies stay unused in the repository. The browser keeps the files, so the next page shows the picture at
 once.
 
 ### From page to page
