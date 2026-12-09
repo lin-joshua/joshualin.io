@@ -1,1 +1,5 @@
 .codex/
+
+# The full-size originals of the pictures (hundreds of megabytes each).
+# tools/wallpaper.py makes the copies the pages use from them.
+assets/images/Roman (*).jpeg
