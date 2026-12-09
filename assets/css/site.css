@@ -231,9 +231,9 @@ html.wallpaper-pending .wallpaper {
     view-transition-name: page;
   }
 
-  /* The picture: the new page's is the same as the old, which fades out
-     slowly over it, so that the change in how far down the light is held
-     behind the words (as far as each page's text runs) is not seen. */
+  /* The picture: the old page's fades out over the new page's, so that the
+     change in how far down the light is held behind the words (as far as
+     each page's text runs) is not seen, nor a change of picture. */
   ::view-transition-old(root),
   ::view-transition-new(root),
   ::view-transition-old(page),
@@ -248,6 +248,13 @@ html.wallpaper-pending .wallpaper {
 
   ::view-transition-new(root) {
     animation: none;
+  }
+
+  /* A page that shows a different picture: its own fades in once it is
+     ready (.wallpaper, 900ms), and the old one fades out over it as slowly,
+     so the one gives way to the other. */
+  html.wallpaper-changing::view-transition-old(root) {
+    animation-duration: 900ms;
   }
 
   ::view-transition-group(page) {

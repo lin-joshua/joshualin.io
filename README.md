@@ -88,24 +88,26 @@ each part go on working.
 
 ## The picture behind
 
-Behind the pages is a photograph of the sky, fixed to the window, so the
-words scroll over it; it is the same on every page. There are several
-candidates, and the pages show one of them. Visitors cannot change it:
-which one they see is written into the pages.
+Behind each page is a photograph of the sky, fixed to the window, so the
+words scroll over it. There are several candidates, and each page shows one
+of them: the home page the Orion Nebula, the anthology the Galactic Center.
+Visitors cannot change them: which one each page shows is written into it.
 
 | Name              | Picture                     | Original in `assets/images/`   |
 | ----------------- | --------------------------- | ------------------------------ |
 | `galactic-center` | The centre of the Milky Way | `Roman (Galactic Center).jpeg` |
 | `orion-nebula`    | The Orion Nebula            | `Roman (Orion Nebula).jpeg`    |
 
-`tools/wallpaper.py` lists them and says which one is shown. To show
-another, `use` it; this rewrites the picture's markup in `index.html` and
-`anthology.html`, between the `Wallpaper` comments, and needs nothing but
-the copies already in the repository:
+`tools/wallpaper.py` lists them and says which page shows which. To show
+another, `use` it, on every page or on the pages named; this rewrites the
+picture's markup in the page, between the `Wallpaper` comments, and the
+`<meta name="wallpaper">` that names it in the page's `<head>`, and needs
+nothing but the copies already in the repository:
 
 ```bash
 uv run tools/wallpaper.py
 uv run tools/wallpaper.py use orion-nebula
+uv run tools/wallpaper.py use galactic-center anthology.html
 ```
 
 Each candidate has its settings in `WALLPAPERS` in the script: how much it
@@ -155,9 +157,14 @@ the 2560-pixel copies: about 2.6 MB as AVIF for the Galactic Center, and
 slightly stretched picture rather than a heavier one. A dense field of
 stars is much like noise, so it compresses poorly: AVIF saves only about a
 fifth on JPEG for the Galactic Center, and any lower quality smears the
-stars. Only the copies of the picture shown are fetched; the other
-candidates' copies stay unused in the repository. The browser keeps the files, so the next page shows the picture at
-once.
+stars. A candidate no page shows is never fetched.
+
+Once a page's picture is shown, the page also fetches the pictures of the
+pages its menu links to, where they differ from its own, so that the next
+page's picture is ready when it opens (`wallpaper.js`); it does not if the
+visitor has asked to save data. This costs a visitor who never follows the
+link up to 2.6 MB fetched for nothing. The browser keeps the files, so a
+page shows its picture at once on the way back.
 
 ### From page to page
 
@@ -170,7 +177,11 @@ Where the browser can show both pages at once (a cross-document view
 transition), the column of each page is captured on its own and the
 picture behind it does not move; the old page's picture fades out over the
 new one, so that the change in how far down the light is held behind the
-words is not seen. Elsewhere only the new page's words sweep in: following
+words is not seen. Where the two pages show different pictures, the new
+one fades in once it is ready, as on a first visit, and the old one fades
+out over it as slowly (900 ms), so one picture dissolves into the other.
+The link marks which picture the old page showed, beside the time, so the
+next page's `<head>` can tell. Elsewhere only the new page's words sweep in: following
 a link, the page marks the time in `sessionStorage` (`wallpaper.js`), and
 the line in the next page's `<head>` reads it before the page is first
 shown. A new page of the site needs the same line. With reduced motion the
