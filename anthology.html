@@ -47,21 +47,22 @@
     <link rel="stylesheet" href="./assets/css/anthology.css">
   </head>
   <body>
-    <!-- The centre of the Milky Way behind the page; behind the words, a copy
-         with its bright light eased down (site.css, "The picture behind",
-         and tools/wallpaper.py). -->
-    <div class="wallpaper" aria-hidden="true">
+    <!-- Wallpaper: The Orion Nebula. Behind the words, a copy with its
+         bright light eased down (site.css, "The picture behind").
+         Written by `uv run tools/wallpaper.py use orion-nebula`. -->
+    <div class="wallpaper" data-wallpaper="orion-nebula" style="--focus: 50% 18%; --focus-narrow: 52% 50%" aria-hidden="true">
       <picture>
-        <source type="image/avif" srcset="./assets/images/galactic-center-1280.avif 1280w, ./assets/images/galactic-center-1920.avif 1920w, ./assets/images/galactic-center-2560.avif 2560w" sizes="(max-aspect-ratio: 84/100) 84vh, 100vw">
-        <img src="./assets/images/galactic-center-1920.jpg" srcset="./assets/images/galactic-center-1280.jpg 1280w, ./assets/images/galactic-center-1920.jpg 1920w, ./assets/images/galactic-center-2560.jpg 2560w" sizes="(max-aspect-ratio: 84/100) 84vh, 100vw" alt="">
+        <source type="image/avif" srcset="./assets/images/orion-nebula-1280.avif 1280w, ./assets/images/orion-nebula-1920.avif 1920w, ./assets/images/orion-nebula-2560.avif 2560w" sizes="(max-aspect-ratio: 320/293) 110vh, 100vw">
+        <img src="./assets/images/orion-nebula-1920.jpg" srcset="./assets/images/orion-nebula-1280.jpg 1280w, ./assets/images/orion-nebula-1920.jpg 1920w, ./assets/images/orion-nebula-2560.jpg 2560w" sizes="(max-aspect-ratio: 320/293) 110vh, 100vw" alt="">
       </picture>
     </div>
-    <div class="wallpaper wallpaper-held" aria-hidden="true">
+    <div class="wallpaper wallpaper-held" data-wallpaper="orion-nebula" style="--focus: 50% 18%; --focus-narrow: 52% 50%" aria-hidden="true">
       <picture>
-        <source type="image/avif" srcset="./assets/images/galactic-center-held-1280.avif 1280w, ./assets/images/galactic-center-held-1920.avif 1920w, ./assets/images/galactic-center-held-2560.avif 2560w" sizes="(max-aspect-ratio: 84/100) 84vh, 100vw">
-        <img src="./assets/images/galactic-center-held-1920.jpg" srcset="./assets/images/galactic-center-held-1280.jpg 1280w, ./assets/images/galactic-center-held-1920.jpg 1920w, ./assets/images/galactic-center-held-2560.jpg 2560w" sizes="(max-aspect-ratio: 84/100) 84vh, 100vw" alt="">
+        <source type="image/avif" srcset="./assets/images/orion-nebula-held-1280.avif 1280w, ./assets/images/orion-nebula-held-1920.avif 1920w, ./assets/images/orion-nebula-held-2560.avif 2560w" sizes="(max-aspect-ratio: 320/293) 110vh, 100vw">
+        <img src="./assets/images/orion-nebula-held-1920.jpg" srcset="./assets/images/orion-nebula-held-1280.jpg 1280w, ./assets/images/orion-nebula-held-1920.jpg 1920w, ./assets/images/orion-nebula-held-2560.jpg 2560w" sizes="(max-aspect-ratio: 320/293) 110vh, 100vw" alt="">
       </picture>
     </div>
+    <!-- /Wallpaper -->
     <div class="page-shell">
       <header class="site-header">
         <nav class="site-nav" aria-label="Site links">

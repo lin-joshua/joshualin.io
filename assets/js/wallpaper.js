@@ -1,5 +1,5 @@
-// The picture behind the pages: the centre of the Milky Way (site.css, "The
-// picture behind").
+// The picture behind the pages (site.css, "The picture behind"; which
+// picture, tools/wallpaper.py).
 //
 // On a first visit the picture fades in once it is ready to be shown, both
 // copies of it at once, so the words never stand over the picture before
