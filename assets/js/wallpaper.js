@@ -50,6 +50,28 @@
   // page's: read from each page's markup, and put in a hidden box in this
   // page, so the browser picks the size and format it will pick there, and
   // keeps the files.
+  // A copy of a <picture> that fetches only the file the browser would pick.
+  // A plain copy (importNode) gives the <img> its src before it is in the
+  // <picture>, and Safari then fetches the JPEG as well as the AVIF; so the
+  // <img> goes in first, with no src, and is given its srcset last.
+  function copyPicture(element) {
+    var picture = document.createElement("picture");
+    Array.prototype.forEach.call(element.querySelectorAll("source"), function (source) {
+      var copy = document.createElement("source");
+      copy.type = source.type;
+      copy.sizes = source.sizes;
+      copy.srcset = source.srcset;
+      picture.appendChild(copy);
+    });
+    var original = element.querySelector("img");
+    var image = document.createElement("img");
+    image.alt = "";
+    picture.appendChild(image);
+    image.sizes = original.sizes;
+    image.srcset = original.srcset;
+    return picture;
+  }
+
   function fetchNextPictures() {
     var connection = navigator.connection;
     if (connection && (connection.saveData || /2g/.test(connection.effectiveType || ""))) return;
@@ -69,10 +91,10 @@
           var page = new DOMParser().parseFromString(html, "text/html");
           var next = page.querySelector('meta[name="wallpaper"]');
           if (!next || next.content === picture) return;
-          Array.prototype.forEach.call(page.querySelectorAll(".wallpaper picture"), function (element) {
-            box.appendChild(document.importNode(element, true));
-          });
           if (!box.parentNode) document.body.appendChild(box);
+          Array.prototype.forEach.call(page.querySelectorAll(".wallpaper picture"), function (element) {
+            box.appendChild(copyPicture(element));
+          });
         })
         .catch(function () {});
     });
