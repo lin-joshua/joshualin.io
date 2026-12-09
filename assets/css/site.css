@@ -86,9 +86,12 @@ html.custom-scrollbar::-webkit-scrollbar {
 }
 
 body {
+  /* The copy of the picture held behind the words is as tall as the body
+     (.wallpaper-held). */
+  position: relative;
   margin: 0;
-  /* The page's colour is the <html> element's, so that the sky
-     (.starfield) can sit between it and the text. */
+  /* The page's colour is the <html> element's, so that the picture
+     (.wallpaper) can sit between it and the text. */
   background: transparent;
   color: var(--text);
   font-family: var(--font-text);
@@ -103,18 +106,22 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Behind the text, Gargantua (assets/js/sky.js), or, where it cannot be
-   drawn, a still night sky (assets/js/starfield.js). Each fades in once
-   drawn. Without JavaScript the page keeps its plain background.
+/* The picture behind: the centre of the Milky Way, dimmed (assets/images,
+   made by tools/wallpaper.py). Its core of orange light sits low in the
+   window, under the opening lines of a page; on a phone held upright, the
+   picture is cut down to its left middle, where the core is.
 
-   Each is as tall as the window at its tallest (100lvh; 100vh where lvh is
+   It is as tall as the window at its tallest (100lvh; 100vh where lvh is
    not known, which phones' browsers also take as the tallest). A phone's
    browser shows and hides its toolbars as the page scrolls, and the window
-   changes height each time; a sky the height of the window would then be
-   drawn afresh each time, mid-scroll. While the toolbars show, they cover
-   its foot. */
-.sky,
-.starfield {
+   changes height each time; a picture the height of the window would then
+   be resized each time, mid-scroll. While the toolbars show, they cover
+   its foot.
+
+   On a first visit it fades in once both its copies are ready
+   (wallpaper.js, html.wallpaper-pending); from another page of the site it
+   is there at once. Without JavaScript it shows as it loads. */
+.wallpaper {
   position: fixed;
   top: 0;
   left: 0;
@@ -123,52 +130,74 @@ body {
   height: 100vh;
   height: 100lvh;
   pointer-events: none;
-  opacity: 0;
   transition: opacity 900ms ease;
 }
 
-.sky {
-  transition-duration: 1500ms;
+.wallpaper img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 32% 55%;
 }
 
-.sky.is-drawn,
-.starfield.is-drawn {
-  opacity: 1;
+html.wallpaper-pending .wallpaper {
+  opacity: 0;
+}
+
+/* Behind the words, and only there, the picture's bright light is eased
+   down (tools/wallpaper.py): no pixel is brighter than 0.066 in relative
+   luminance, so the words stand out from it by at least 7 to 1. Faint
+   light, the stars and the lanes of dust, is not changed, and each pixel
+   keeps its colour. Beyond the column, and below the text on a short page,
+   the picture is as it is.
+
+   The held copy is drawn where the other is, fixed to the window, inside a
+   box that scrolls with the words: the column, as tall as the page, and
+   14vw wider on each side, where the hold fades out. (The box must not be
+   transformed, or the picture in it would be fixed to the box instead of
+   to the window.) */
+.wallpaper-held {
+  --column: min(100%, 72ch);
+  --hold: min(100%, calc(var(--column) + 28vw));
+  --feather: max(0px, min(14vw, calc((100vw - 72ch) / 2)));
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - var(--hold) / 2);
+  width: var(--hold);
+  height: auto;
+  mask-image:
+    linear-gradient(90deg, transparent, #000 var(--feather), #000 calc(100% - var(--feather)), transparent),
+    linear-gradient(180deg, transparent, #000 2rem, #000 calc(100% - 4rem), transparent calc(100% - 1rem));
+  mask-composite: intersect;
+}
+
+.wallpaper-held picture {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+}
+
+@media (max-width: 600px) {
+  .wallpaper img {
+    object-position: 24% 50%;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sky,
-  .starfield {
+  .wallpaper {
     transition: none;
   }
 }
 
 @media print {
-  .sky,
-  .starfield {
+  .wallpaper {
     display: none;
   }
-}
-
-/* From page to page. The sky stays where it is: until a page's own sky is
-   drawn, it shows the picture of the sky that the last page kept (sky.js,
-   "From page to page"), and its sky fades in over it quickly. A line in the
-   page's <head> sets the classes and --sky-snapshot. */
-html.has-sky-snapshot::before {
-  content: "";
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: -1;
-  width: 100%;
-  height: 100vh;
-  height: 100lvh;
-  pointer-events: none;
-  background: var(--sky-snapshot) 0 0 / 100% 100% no-repeat;
-}
-
-html.has-sky-snapshot .sky {
-  transition-duration: 250ms;
 }
 
 /* The words change in one sweep from left to right. A soft edge crosses the
@@ -179,7 +208,7 @@ html.has-sky-snapshot .sky {
 
    Where the browser can show both pages at once (a cross-document view
    transition), the column of each page is captured on its own ("page"), and
-   the sky behind (the root) does not move. Elsewhere only the new page's
+   the picture behind (the root) does not move. Elsewhere only the new page's
    words sweep in; a line in the page's <head> tells the two apart
    (html.is-arriving stays only without a view transition). */
 :root {
@@ -200,9 +229,9 @@ html.has-sky-snapshot .sky {
     view-transition-name: page;
   }
 
-  /* The sky: the new page's (or the picture the last page kept) is the
-     same as the old, which fades out slowly over it, so that the small
-     difference in how far the light is held behind the words is not seen. */
+  /* The picture: the new page's is the same as the old, which fades out
+     slowly over it, so that the change in how far down the light is held
+     behind the words (as far as each page's text runs) is not seen. */
   ::view-transition-old(root),
   ::view-transition-new(root),
   ::view-transition-old(page),
@@ -212,7 +241,7 @@ html.has-sky-snapshot .sky {
 
   ::view-transition-old(root) {
     z-index: 1;
-    animation: sky-fade var(--sweep) linear both;
+    animation: picture-fade var(--sweep) linear both;
   }
 
   ::view-transition-new(root) {
@@ -268,7 +297,7 @@ html.has-sky-snapshot .sky {
   }
 }
 
-@keyframes sky-fade {
+@keyframes picture-fade {
   to {
     opacity: 0;
   }

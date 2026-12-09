@@ -8,7 +8,7 @@ GitHub Pages, at the domain in `CNAME`.
 
 | Address           | File             | What it is                                                     |
 | ----------------- | ---------------- | -------------------------------------------------------------- |
-| `/`               | `index.html`     | Home: a short introduction, with Gargantua behind it.          |
+| `/`               | `index.html`     | Home: a short introduction, over the centre of the Milky Way.  |
 | `/anthology.html` | `anthology.html` | Anthology: favourite music, books, films and quotes, as a list. |
 | `/library.html`   | `library.html`   | Forwards to the anthology, so old links still work.            |
 
@@ -30,17 +30,18 @@ assets/css/
 
 assets/js/
   scrollbar.js      the slim scrollbar on every page
-  sky.js            Gargantua behind the pages, kept still from one page to the next
-  gargantua.js      the black hole: its light traced through curved space
-  starfield.js      a still night sky, only where sky.js cannot draw (no WebGL 2)
-  vendor/three.min.js  three.js, only the parts the site uses (see "three.js")
+  wallpaper.js      fades the picture in on a first visit; marks a link followed to another page
+
+assets/images/
+  galactic-center-*.avif, .jpg       the picture behind the pages, at three widths (see "The picture behind")
+  galactic-center-held-*.avif, .jpg  the same, its bright light eased down, behind the words
 
 assets/fonts/
   alegreya/         Alegreya and Alegreya SC, as Google Fonts serves them, with their licence
   lxgw-wenkai/      LXGW WenKai GB Screen, only the characters the site sets in it, with its licence
 
 tools/
-  three.sh          rebuilds assets/js/vendor/three.min.js (see "three.js")
+  wallpaper.py      rebuilds the picture in assets/images/ from its original (see "The picture behind")
   fonts.py          rebuilds the small copy of LXGW WenKai, after adding Chinese text (see "Design")
 ```
 
@@ -52,8 +53,7 @@ From the repository's folder:
 python3 serve.py
 ```
 
-Then open <http://localhost:8123/>. A server is needed, rather than opening the
-files directly, because the pages use JavaScript modules.
+Then open <http://localhost:8123/>.
 
 `serve.py` is Python's own file server, set to tell the browser not to keep
 any file, so a reload always shows your latest edits. With plain
@@ -86,120 +86,73 @@ one wanted and changing it is the easiest way to add one. Each part of it:
 The headings' ids (`anthology/films` and so on) are kept so that links to
 each part go on working.
 
-## three.js
+## The picture behind
 
-Gargantua is drawn with [three.js](https://threejs.org) 0.187.0, kept in the
-repository as `assets/js/vendor/three.min.js` rather than loaded from another
-site: minified, and holding only the parts of three.js that the scripts name
-(each `THREE.Something`). Each page maps the name `three` to it in its import
-map. After using a part of three.js that the site has not used before, or to
-move to another version, rebuild it (this needs Node.js):
+Behind the pages is the centre of the Milky Way: the bright core of the
+galaxy, orange behind its dust, crossed by dark lanes of dust, under a
+field of stars. It is fixed to the window, so the words scroll over it, and
+it is the same on every page. Its core sits low in the window, under the
+opening lines of a page; on a phone held upright, the picture is cut down
+to the part around the core (`site.css`, "The picture behind").
+
+The original, `assets/images/Roman (Galactic Center).jpeg`, is 43442 by
+51739 pixels (808 MB). It is far too large to serve, or to keep in the
+repository, and `.gitignore` leaves it out. `tools/wallpaper.py` makes the
+copies the pages use, 1280, 1920 and 2560 pixels wide, as AVIF and as JPEG
+for browsers without AVIF; each browser fetches the one its window needs.
+To change how the picture is made, edit the script and run it again (it
+needs `uv`, and the original in its place):
 
 ```bash
-sh tools/three.sh
+uv run tools/wallpaper.py
 ```
 
-A part used but not in the file shows up as `undefined` in the browser's
-console.
+The picture is dimmed to 80% as a whole, so that it stays behind the words.
+Behind the column of text, and only there, the page shows a second copy
+whose bright light is eased down: no pixel is brighter than 0.066 in
+relative luminance, so the words, `#e8e6df`, stand out from it by at least
+7 to 1. Light fainter than that, the stars and the lanes of dust, is not
+changed, and every pixel keeps its colour. The copy fades out softly beyond
+the column, and below the text, so on a short page the picture under the
+words is as bright as elsewhere. Compressing the copy brightens a few
+single pixels again, up to 5.6 to 1 at worst; over the width of a letter's
+stroke, the words keep 7 to 1.
 
-## Gargantua
+The held copy is drawn where the other is, fixed to the window, inside a
+box that scrolls with the words, so no script has to follow the scroll.
+The box must not be transformed: a transform would fix the picture to the
+box instead of to the window.
 
-Behind the pages is a black hole that spins almost as fast as a black hole
-can, with a thin disk of glowing gas, drawn as the physics says it would look
-(`gargantua.js`). Light is followed through the curved space around a
-spinning black hole, so the far side of the disk shows bent up over the hole
-and under it. The side of the disk that comes towards you is far brighter and
-bluer than the side going away, as it would really be; the film
-*Interstellar* left that out. The disk's colours are those of a blackbody at
-the temperature a thin disk has at each radius, at most that of the surface
-of the Sun.
+On a first visit the picture fades in once both copies are ready
+(`wallpaper.js`), so the words never stand over the picture before its
+light is eased behind them. A page whose pictures have not come after 4
+seconds shows its plain background. Without JavaScript the picture shows
+as it loads.
 
-The reader stands at rest 26 M from the hole (M is the hole's mass, as a
-length): just outside the edge of the disk, 2.7 M above its plane. The disk
-spans the whole view, and the stars all around are bent round the hole. The
-hole sits a little below the middle of the window, under the opening lines
-of a page; the view is at least 52° high and 66° wide, so that on a phone
-held upright the whole disk still fits across.
-
-The reader is at rest, so where each pixel's light comes from never changes.
-That is traced once when the page opens, a ray for every pixel, a strip at a
-time over the first frames, and again only when the window changes size; the
-stars, which do not move, are worked out with it. Each frame then only
-lights the disk's orbiting gas, 30 times a second. With reduced motion the
-gas stands still, and the sky is drawn only when it changes.
-
-The sky is as tall as the window at its tallest (`100lvh` in `site.css`). A
-phone's browser shows and hides its toolbars as the page scrolls, and the
-window's height changes each time; a sky as tall as the window would be
-traced afresh each time, in the middle of the scroll. While the toolbars
-show, they cover the foot of the sky, and the hole sits a little lower in
-what is seen.
-
-Behind the column of text, the picture's brightest light is held down, so
-the words always stand out from it by at least 6.8 to 1 (`CAP` in `sky.js`).
-Faint light, such as the stars, is hardly changed, and beyond the column, or
-below the text on a short page, the hole is as bright as the exposure shows
-it. This is the one place where the picture is not as a camera would show
-it.
-
-Without WebGL 2 the pages show instead a still night sky drawn on a 2D
-canvas (`assets/js/starfield.js`): faint stars, a galaxy's band crossed by
-lanes of dust, and a few galaxies beyond it, all very dim and darker still
-behind the column of text.
+A window 1440 by 900 CSS pixels, drawn at 2 pixels per CSS pixel, fetches
+the 2560-pixel copies, about 2.6 MB as AVIF; 2560 is the widest, so a
+larger screen gets a slightly stretched picture rather than a heavier one.
+A dense field of stars is much like noise, so it compresses poorly: AVIF
+saves only about a fifth on JPEG here, and any lower quality smears the
+stars. The browser keeps the files, so the next page shows the picture at
+once.
 
 ### From page to page
 
-Following a link to another page of the site, the sky stays where it is and
-the words change in one sweep from left to right. A soft edge crosses the
-column: the old page's words give way behind it and the new page's come in
-behind it, while both drift 12 pixels to the right. The sweep eases in and
-out and takes 460 ms (`site.css`, "From page to page"). Where the browser can
-show both pages at once (a cross-document view transition), the column of
-each page is captured on its own and the sky behind it does not move;
-elsewhere only the new page's words sweep in. With reduced motion the page
-changes at once.
-
-A new page's sky is not drawn at once: its shaders are compiled and its
-picture traced, about 0.2 seconds on an Apple M4 Pro. So the page left keeps
-a picture of its sky in `sessionStorage`, with the time of its gas, and the
-new page shows it behind its own sky until that is drawn and has faded in
-over it (`keepSnapshot` in `sky.js`, and `html.has-sky-snapshot`). The gas
-takes its time on from there, and its noise comes from a fixed seed, so the
-two pictures match. In the picture kept, the light is held behind the column
-down to the foot of the window, so that a longer page's words are readable
-over it; on a shorter page, the sky below the text brightens a little as the
-page's own sky fades in. The line in the `<head>` of each page reads the
-picture before the page is first shown; a new page of the site needs the
-same line.
-
-### How much it draws
-
-On an Apple M4 Pro, in a window 1440 by 900 CSS pixels drawn at 1.5 pixels
-per CSS pixel, a frame takes about half a millisecond of the graphics chip,
-30 times a second; tracing the picture takes about 6 milliseconds in all,
-spread over the first frames.
-
-An old phone's graphics chip can be a hundred times slower than that. A
-frame that runs long holds up more than the sky: the browser's own drawing
-and scrolling of the page wait for it too. So no frame is to take more than
-a thirtieth of a second (`FRAME_BUDGET` in `sky.js`):
-
-- The picture is traced in strips sized to the chip. The first strips are
-  small, and each is twice as large as the last while frames keep to time.
-  Once one is late, the strips are about as large as fit, and grow no more
-  (`tune`).
-- The shaders are compiled before their first use, off the page's own
-  thread where the browser can.
-- A phone's browser may take the graphics chip away from a page, as when it
-  is in the background, and give it back later. The sky then fades to the
-  plain background, and is traced afresh once the chip is back.
-
-A minute after the reader last did anything, the gas slows to a standstill
-over 3 seconds, and then nothing is drawn at all; while the window is not
-focused it stands still at once (`sky.js`, "Idle" and "Unwatched"). Anything
-the reader does brings it back. A page left open costs nothing to draw. To
-see a page go idle without waiting a minute, open it with `?debug` and set
-`__sky.clock.input` to `performance.now() - 60000`.
+Following a link to another page of the site, the picture stays where it
+is and the words change in one sweep from left to right. A soft edge
+crosses the column: the old page's words give way behind it and the new
+page's come in behind it, while both drift 12 pixels to the right. The
+sweep eases in and out and takes 460 ms (`site.css`, "From page to page").
+Where the browser can show both pages at once (a cross-document view
+transition), the column of each page is captured on its own and the
+picture behind it does not move; the old page's picture fades out over the
+new one, so that the change in how far down the light is held behind the
+words is not seen. Elsewhere only the new page's words sweep in: following
+a link, the page marks the time in `sessionStorage` (`wallpaper.js`), and
+the line in the next page's `<head>` reads it before the page is first
+shown. A new page of the site needs the same line. With reduced motion the
+page changes at once.
 
 ## Design
 

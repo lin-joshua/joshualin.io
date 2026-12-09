@@ -15,19 +15,20 @@
     <!-- Hide the browser's scrollbar before the first paint; assets/js/scrollbar.js draws a slim one. -->
     <script>document.documentElement.classList.add("custom-scrollbar");</script>
     <script>
-      // Arriving from another page of the site, the words sweep in, and the
-      // sky shows the picture of it that page kept until it is drawn here
-      // (sky.js, "From page to page", and site.css).
+      // Arriving from another page of the site (wallpaper.js marks the time
+      // a link was followed), the words sweep in and the picture shows at
+      // once. On a first visit the picture fades in once it is ready
+      // (site.css, "The picture behind"; wallpaper.js ends the wait, or this,
+      // after 4 seconds).
       try {
-        var kept = JSON.parse(sessionStorage.getItem("sky-snapshot"));
-        if (kept && Date.now() - kept.time < 10000) {
-          document.documentElement.classList.add("is-arriving");
-          if (kept.width === window.innerWidth && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(kept.url)) {
-            document.documentElement.classList.add("has-sky-snapshot");
-            document.documentElement.style.setProperty("--sky-snapshot", 'url("' + kept.url + '")');
-          }
-        }
+        var left = Number(sessionStorage.getItem("left-page"));
+        sessionStorage.removeItem("left-page");
+        if (Date.now() - left < 10000) document.documentElement.classList.add("is-arriving");
       } catch (error) {}
+      if (!document.documentElement.classList.contains("is-arriving")) {
+        document.documentElement.classList.add("wallpaper-pending");
+        setTimeout(function () { document.documentElement.classList.remove("wallpaper-pending"); }, 4000);
+      }
       // With a view transition, the browser sweeps the words in itself
       // (site.css); the page's own sweep is only for browsers without one.
       window.addEventListener("pagereveal", function (event) {
@@ -35,16 +36,7 @@
       });
     </script>
     <script src="./assets/js/scrollbar.js" defer></script>
-    <!-- Gargantua behind the page (sky.js); the still starfield only if it cannot be drawn. -->
-    <script src="./assets/js/starfield.js" defer></script>
-    <!-- three.js, only the parts the site uses (tools/three.sh). The modules
-         sky.js loads are fetched now, alongside it, not one after another. -->
-    <script type="importmap">
-      { "imports": { "three": "./assets/js/vendor/three.min.js" } }
-    </script>
-    <link rel="modulepreload" href="./assets/js/vendor/three.min.js">
-    <link rel="modulepreload" href="./assets/js/gargantua.js">
-    <script type="module" src="./assets/js/sky.js" onerror="window.drawStarfield && window.drawStarfield()"></script>
+    <script src="./assets/js/wallpaper.js" defer></script>
     <link rel="icon" href="./favicon.ico" sizes="32x32">
     <link rel="icon" href="./favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="./apple-touch-icon.png">
@@ -56,6 +48,21 @@
     <link rel="stylesheet" href="./assets/css/site.css">
   </head>
   <body>
+    <!-- The centre of the Milky Way behind the page; behind the words, a copy
+         with its bright light eased down (site.css, "The picture behind",
+         and tools/wallpaper.py). -->
+    <div class="wallpaper" aria-hidden="true">
+      <picture>
+        <source type="image/avif" srcset="./assets/images/galactic-center-1280.avif 1280w, ./assets/images/galactic-center-1920.avif 1920w, ./assets/images/galactic-center-2560.avif 2560w" sizes="(max-aspect-ratio: 84/100) 84vh, 100vw">
+        <img src="./assets/images/galactic-center-1920.jpg" srcset="./assets/images/galactic-center-1280.jpg 1280w, ./assets/images/galactic-center-1920.jpg 1920w, ./assets/images/galactic-center-2560.jpg 2560w" sizes="(max-aspect-ratio: 84/100) 84vh, 100vw" alt="">
+      </picture>
+    </div>
+    <div class="wallpaper wallpaper-held" aria-hidden="true">
+      <picture>
+        <source type="image/avif" srcset="./assets/images/galactic-center-held-1280.avif 1280w, ./assets/images/galactic-center-held-1920.avif 1920w, ./assets/images/galactic-center-held-2560.avif 2560w" sizes="(max-aspect-ratio: 84/100) 84vh, 100vw">
+        <img src="./assets/images/galactic-center-held-1920.jpg" srcset="./assets/images/galactic-center-held-1280.jpg 1280w, ./assets/images/galactic-center-held-1920.jpg 1920w, ./assets/images/galactic-center-held-2560.jpg 2560w" sizes="(max-aspect-ratio: 84/100) 84vh, 100vw" alt="">
+      </picture>
+    </div>
     <div class="page-shell">
       <header class="site-header">
         <nav class="site-nav" aria-label="Site links">
