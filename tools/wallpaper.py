@@ -4,9 +4,11 @@
 # ///
 """The picture behind the pages: the candidates, and which one the site shows.
 
-    uv run tools/wallpaper.py                   list the candidates, and which one is shown
-    uv run tools/wallpaper.py use orion-nebula  show a candidate on every page
-    uv run tools/wallpaper.py build [NAME ...]  remake candidates' images from their originals
+    uv run tools/wallpaper.py                    list the candidates, and which page shows which
+    uv run tools/wallpaper.py use orion-nebula   show a candidate on every page
+    uv run tools/wallpaper.py use orion-nebula index.html
+                                                 show a candidate on some pages only
+    uv run tools/wallpaper.py build [NAME ...]   remake candidates' images from their originals
 
 Each candidate in WALLPAPERS is a photograph whose original is far too large
 to serve or to keep in the repository (.gitignore leaves the originals out).
@@ -27,10 +29,12 @@ After writing them it reads the held copies back and reports how far the
 text stands out from them, as compressing them brightens a few pixels.
 
 The copies of every candidate are kept in the repository, so `use` needs no
-original: it rewrites the picture's markup in each page in PAGES, between
-the "Wallpaper" comments, with the candidate's files, its framing and the
-`sizes` its shape calls for. Visitors cannot change the picture: the site
-shows one candidate, the one last chosen with `use`.
+original: it rewrites the picture's markup in each page it is given (all of
+PAGES by default), between the "Wallpaper" comments, with the candidate's
+files, its framing and the `sizes` its shape calls for, and the page's
+<meta name="wallpaper">, which names the picture for the page's <head>.
+Visitors cannot change the picture: each page shows the candidate last
+chosen for it with `use`. Pages may show different candidates.
 
 It needs NumPy and Pillow, which `uv run` installs for it.
 """
@@ -91,7 +95,7 @@ TEXT = "#e8e6df"
 START = "<!-- Wallpaper:"
 END = "<!-- /Wallpaper -->"
 BLOCK = re.compile(r"^[ \t]*<!-- Wallpaper:.*?<!-- /Wallpaper -->[ \t]*$", re.S | re.M)
-SHOWN = re.compile(r'data-wallpaper="([^"]+)"')
+META = re.compile(r'<meta name="wallpaper" content="([^"]*)">')
 
 # sRGB's weights for relative luminance.
 LUMA = np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
@@ -187,7 +191,7 @@ def markup(name):
             return ", ".join(f"./assets/images/{stem}-{w}.{kind} {w}w" for w in WIDTHS)
 
         return [
-            f'    <div class="{classes}" data-wallpaper="{name}" style="{style}" aria-hidden="true">',
+            f'    <div class="{classes}" style="{style}" aria-hidden="true">',
             "      <picture>",
             f'        <source type="image/avif" srcset="{srcset("avif")}" sizes="{sizes}">',
             f'        <img src="./assets/images/{stem}-{WIDTHS[1]}.jpg" srcset="{srcset("jpg")}" '
@@ -208,24 +212,32 @@ def markup(name):
     )
 
 
-def use(name):
+def use(name, pages):
     missing = [path.name for path in files(name) if not path.exists()]
     if missing:
         sys.exit(f"{name}: not built (missing {', '.join(missing)}); run `uv run tools/wallpaper.py build {name}`")
     block = markup(name)
-    for page in PAGES:
+    # Check every page before changing any, so a page in the wrong shape
+    # leaves them all as they were.
+    texts = {}
+    for page in pages:
         text = page.read_text()
-        found = len(BLOCK.findall(text))
-        if found != 1:
-            sys.exit(f"{page.name}: expected one {START} ... {END} block, found {found}")
-        page.write_text(BLOCK.sub(lambda _: block, text))
+        for pattern, what in ((BLOCK, f"{START} ... {END} block"), (META, '<meta name="wallpaper">')):
+            found = len(pattern.findall(text))
+            if found != 1:
+                sys.exit(f"{page.name}: expected one {what}, found {found}")
+        texts[page] = text
+    for page, text in texts.items():
+        text = BLOCK.sub(lambda _: block, text)
+        text = META.sub(f'<meta name="wallpaper" content="{name}">', text)
+        page.write_text(text)
         print(f"{page.name}: now shows {name}")
 
 
 def show():
     shown = {}
     for page in PAGES:
-        match = SHOWN.search(page.read_text())
+        match = META.search(page.read_text())
         shown[page.name] = match.group(1) if match else None
     for name, wallpaper in WALLPAPERS.items():
         pages = [page for page, value in shown.items() if value == name]
@@ -234,22 +246,25 @@ def show():
         else:
             state = "built" if all(path.exists() for path in files(name)) else "not built"
         print(f"{name:18} {wallpaper.title:30} {state}")
-    if len(set(shown.values())) > 1:
-        print("The pages show different pictures; `use` one to make them agree.")
 
 
 def main():
     parser = argparse.ArgumentParser(description="The picture behind the pages.")
     commands = parser.add_subparsers(dest="command")
-    commands.add_parser("list", help="list the candidates, and which one is shown (the default)")
-    using = commands.add_parser("use", help="show a candidate on every page")
+    commands.add_parser("list", help="list the candidates, and which page shows which (the default)")
+    using = commands.add_parser("use", help="show a candidate on every page, or on the pages named")
     using.add_argument("name", choices=WALLPAPERS)
+    using.add_argument("pages", nargs="*", metavar="PAGE", help=f"any of {', '.join(p.name for p in PAGES)}; default: all")
     building = commands.add_parser("build", help="remake candidates' images from their originals")
     building.add_argument("names", nargs="*", metavar="NAME", help=f"any of {', '.join(WALLPAPERS)}; default: all")
     args = parser.parse_args()
 
     if args.command == "use":
-        use(args.name)
+        by_name = {page.name: page for page in PAGES}
+        unknown = [page for page in args.pages if page not in by_name]
+        if unknown:
+            parser.error(f"no such page: {', '.join(unknown)} (choose from {', '.join(by_name)})")
+        use(args.name, [by_name[page] for page in args.pages] or PAGES)
     elif args.command == "build":
         unknown = [name for name in args.names if name not in WALLPAPERS]
         if unknown:

@@ -7,6 +7,8 @@
          top of a phone's screen is black, as the sky is. -->
     <meta name="color-scheme" content="dark">
     <meta name="theme-color" content="#000000">
+    <!-- The picture behind this page, written by tools/wallpaper.py. -->
+    <meta name="wallpaper" content="orion-nebula">
     <meta
       name="description"
       content="Homepage"
@@ -16,17 +18,27 @@
     <script>document.documentElement.classList.add("custom-scrollbar");</script>
     <script>
       // Arriving from another page of the site (wallpaper.js marks the time
-      // a link was followed), the words sweep in and the picture shows at
-      // once. On a first visit the picture fades in once it is ready
-      // (site.css, "The picture behind"; wallpaper.js ends the wait, or this,
-      // after 4 seconds).
+      // a link was followed, and the picture that page showed), the words
+      // sweep in. If the picture is the one the last page showed, it is
+      // there at once; otherwise, as on a first visit, it fades in once it
+      // is ready (site.css, "The picture behind"; wallpaper.js ends the wait,
+      // or this, after 4 seconds).
+      var samePicture = false;
       try {
         var left = Number(sessionStorage.getItem("left-page"));
+        var leftPicture = sessionStorage.getItem("left-wallpaper");
         sessionStorage.removeItem("left-page");
-        if (Date.now() - left < 10000) document.documentElement.classList.add("is-arriving");
+        sessionStorage.removeItem("left-wallpaper");
+        if (Date.now() - left < 10000) {
+          document.documentElement.classList.add("is-arriving");
+          samePicture = leftPicture === document.querySelector('meta[name="wallpaper"]').content;
+        }
       } catch (error) {}
-      if (!document.documentElement.classList.contains("is-arriving")) {
+      if (!samePicture) {
         document.documentElement.classList.add("wallpaper-pending");
+        if (document.documentElement.classList.contains("is-arriving")) {
+          document.documentElement.classList.add("wallpaper-changing");
+        }
         setTimeout(function () { document.documentElement.classList.remove("wallpaper-pending"); }, 4000);
       }
       // With a view transition, the browser sweeps the words in itself
@@ -51,13 +63,13 @@
     <!-- Wallpaper: The Orion Nebula. Behind the words, a copy with its
          bright light eased down (site.css, "The picture behind").
          Written by `uv run tools/wallpaper.py use orion-nebula`. -->
-    <div class="wallpaper" data-wallpaper="orion-nebula" style="--focus: 50% 18%; --focus-narrow: 52% 50%" aria-hidden="true">
+    <div class="wallpaper" style="--focus: 50% 18%; --focus-narrow: 52% 50%" aria-hidden="true">
       <picture>
         <source type="image/avif" srcset="./assets/images/orion-nebula-1280.avif 1280w, ./assets/images/orion-nebula-1920.avif 1920w, ./assets/images/orion-nebula-2560.avif 2560w" sizes="(max-aspect-ratio: 320/293) 110vh, 100vw">
         <img src="./assets/images/orion-nebula-1920.jpg" srcset="./assets/images/orion-nebula-1280.jpg 1280w, ./assets/images/orion-nebula-1920.jpg 1920w, ./assets/images/orion-nebula-2560.jpg 2560w" sizes="(max-aspect-ratio: 320/293) 110vh, 100vw" alt="">
       </picture>
     </div>
-    <div class="wallpaper wallpaper-held" data-wallpaper="orion-nebula" style="--focus: 50% 18%; --focus-narrow: 52% 50%" aria-hidden="true">
+    <div class="wallpaper wallpaper-held" style="--focus: 50% 18%; --focus-narrow: 52% 50%" aria-hidden="true">
       <picture>
         <source type="image/avif" srcset="./assets/images/orion-nebula-held-1280.avif 1280w, ./assets/images/orion-nebula-held-1920.avif 1920w, ./assets/images/orion-nebula-held-2560.avif 2560w" sizes="(max-aspect-ratio: 320/293) 110vh, 100vw">
         <img src="./assets/images/orion-nebula-held-1920.jpg" srcset="./assets/images/orion-nebula-held-1280.jpg 1280w, ./assets/images/orion-nebula-held-1920.jpg 1920w, ./assets/images/orion-nebula-held-2560.jpg 2560w" sizes="(max-aspect-ratio: 320/293) 110vh, 100vw" alt="">
