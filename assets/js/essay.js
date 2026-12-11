@@ -36,15 +36,4 @@
     });
     document.documentElement.classList.add("margin-notes");
   }
-
-  // The words sweep in when arriving from another page (site.css). Where the
-  // browser sweeps them itself this class is gone already; where the page
-  // sweeps them, its mask would hide the notes in the margin, outside the
-  // column, so it ends with the sweep.
-  var shell = document.querySelector(".page-shell");
-  if (shell && document.documentElement.classList.contains("is-arriving")) {
-    shell.addEventListener("animationend", function () {
-      document.documentElement.classList.remove("is-arriving");
-    });
-  }
 })();
