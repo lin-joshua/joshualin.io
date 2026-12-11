@@ -11,6 +11,7 @@ GitHub Pages, at the domain in `CNAME`.
 | `/`               | `index.html`     | Home: a short introduction.                                    |
 | `/anthology.html` | `anthology.html` | Anthology: favourite music, books, films and quotes, as a list. |
 | `/library.html`   | `library.html`   | Forwards to the anthology, so old links still work.            |
+| `/essays/*.html`  | `essays/*.html`  | Essays, each made from `essays/_template.html` (see "Essays"). |
 
 The pages stay at the top level so that their addresses never change.
 
@@ -27,10 +28,15 @@ assets/css/
   fonts.css         the fonts, served from assets/fonts/ (see "Design")
   site.css          shared by every page: palette, type, layout, scrollbar, the table of contents
   anthology.css     the anthology's list: links to recordings, years, series that open
+  essay.css         essays: book paragraphs, ruled headings, margin notes, figures, code, math
 
 assets/js/
   scrollbar.js      the slim scrollbar on every page
   wallpaper.js      fades the picture in on a first visit; marks a link followed to another page
+  essay.js          essays: draws the math, and moves notes into the margin
+
+assets/vendor/katex/
+  KaTeX 0.19.1, which draws an essay's math: its script, styles and fonts (WOFF2 only), with its licence
 
 assets/images/
   <name>-*.avif, .jpg       a picture that can go behind the pages, at three widths (see "The picture behind")
@@ -39,6 +45,10 @@ assets/images/
 assets/fonts/
   alegreya/         Alegreya and Alegreya SC, as Google Fonts serves them, with their licence
   lxgw-wenkai/      LXGW WenKai GB Screen, only the characters the site sets in it, with its licence
+  courier-prime/    Courier Prime, for code in essays, with its licence
+
+essays/
+  _template.html    the template for an essay (not published: GitHub Pages leaves out names starting with _)
 
 tools/
   wallpaper.py      lists the pictures, chooses the one the pages show, rebuilds them (see "The picture behind")
@@ -85,6 +95,29 @@ one wanted and changing it is the easiest way to add one. Each part of it:
 
 The headings' ids (`anthology/films` and so on) are kept so that links to
 each part go on working.
+
+## Essays
+
+An essay is one page in `essays/`, copied from the template:
+
+```bash
+cp essays/_template.html essays/<short-title>.html
+```
+
+The template holds one of each thing an essay can have, with a comment on
+how to write it: the header (title, subtitle, author and dates), an
+epigraph, an abstract, parts (`<h2>`) and sections (`<h3>`), notes in the
+margin (`<aside>`, after the paragraph it is about), math in TeX (`$...$`
+and `$$...$$`), lists, figures, tables, quotations, code, a section break
+(`<hr>`), and the closing parts: related work, conclusion,
+acknowledgements, a BibTeX citation and references. Replace each `TODO`,
+and delete what you do not use. Pictures for an essay go in
+`essays/<short-title>/`.
+
+The type follows Ryan Greene's essays (greene.sh): paragraphs justified and
+hyphenated, each after the first marked by an indent rather than a blank
+line; parts under spaced capitals over a thin rule; notes in the right
+margin on a wide window, and in the text, small, on a narrow one.
 
 ## The picture behind
 
