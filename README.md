@@ -8,7 +8,7 @@ GitHub Pages, at the domain in `CNAME`.
 
 | Address           | File             | What it is                                                     |
 | ----------------- | ---------------- | -------------------------------------------------------------- |
-| `/`               | `index.html`     | Home: a short introduction, over a photograph of the sky.      |
+| `/`               | `index.html`     | Home: a short introduction.                                    |
 | `/anthology.html` | `anthology.html` | Anthology: favourite music, books, films and quotes, as a list. |
 | `/library.html`   | `library.html`   | Forwards to the anthology, so old links still work.            |
 
@@ -88,10 +88,11 @@ each part go on working.
 
 ## The picture behind
 
-Behind each page is a photograph of the sky, fixed to the window, so the
-words scroll over it. There are several candidates, and each page shows one
-of them: the home page the Orion Nebula, the anthology the Galactic Center.
-Visitors cannot change them: which one each page shows is written into it.
+A page can show a photograph of the sky behind it, fixed to the window, so
+the words scroll over it. There are several candidates, and each page shows
+one of them, or none: for now both pages show none, only the plain dark gray
+background. Visitors cannot change them: which one each page shows is
+written into it.
 
 | Name              | Picture                     | Original in `assets/images/`   |
 | ----------------- | --------------------------- | ------------------------------ |
@@ -109,6 +110,9 @@ uv run tools/wallpaper.py
 uv run tools/wallpaper.py use orion-nebula
 uv run tools/wallpaper.py use galactic-center anthology.html
 ```
+
+`use none` shows no picture: the page has its plain dark gray background
+(`--background` in `site.css`). The pages show none now.
 
 Each candidate has its settings in `WALLPAPERS` in the script: how much it
 is dimmed, and the point kept in view where the window cuts the picture

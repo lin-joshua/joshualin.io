@@ -4,11 +4,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <!-- The page is dark before its styles load, and the browser's bar at the
-         top of a phone's screen is black, as the sky is. -->
+         top of a phone's screen is the page's gray (--background in site.css). -->
     <meta name="color-scheme" content="dark">
-    <meta name="theme-color" content="#000000">
+    <meta name="theme-color" content="#171717">
     <!-- The picture behind this page, written by tools/wallpaper.py. -->
-    <meta name="wallpaper" content="galactic-center">
+    <meta name="wallpaper" content="none">
     <meta name="description" content="Anthology">
     <title>Anthology · Joshua Lin</title>
     <!-- Hide the browser's scrollbar before the first paint; assets/js/scrollbar.js draws a slim one. -->
@@ -59,21 +59,8 @@
     <link rel="stylesheet" href="./assets/css/anthology.css">
   </head>
   <body>
-    <!-- Wallpaper: The centre of the Milky Way. Behind the words, a copy with its
-         bright light eased down (site.css, "The picture behind").
-         Written by `uv run tools/wallpaper.py use galactic-center`. -->
-    <div class="wallpaper" style="--focus: 32% 55%; --focus-narrow: 24% 50%" aria-hidden="true">
-      <picture>
-        <source type="image/avif" srcset="./assets/images/galactic-center-1280.avif 1280w, ./assets/images/galactic-center-1920.avif 1920w, ./assets/images/galactic-center-2560.avif 2560w" sizes="(max-aspect-ratio: 320/381) 84vh, 100vw">
-        <img src="./assets/images/galactic-center-1920.jpg" srcset="./assets/images/galactic-center-1280.jpg 1280w, ./assets/images/galactic-center-1920.jpg 1920w, ./assets/images/galactic-center-2560.jpg 2560w" sizes="(max-aspect-ratio: 320/381) 84vh, 100vw" alt="">
-      </picture>
-    </div>
-    <div class="wallpaper wallpaper-held" style="--focus: 32% 55%; --focus-narrow: 24% 50%" aria-hidden="true">
-      <picture>
-        <source type="image/avif" srcset="./assets/images/galactic-center-held-1280.avif 1280w, ./assets/images/galactic-center-held-1920.avif 1920w, ./assets/images/galactic-center-held-2560.avif 2560w" sizes="(max-aspect-ratio: 320/381) 84vh, 100vw">
-        <img src="./assets/images/galactic-center-held-1920.jpg" srcset="./assets/images/galactic-center-held-1280.jpg 1280w, ./assets/images/galactic-center-held-1920.jpg 1920w, ./assets/images/galactic-center-held-2560.jpg 2560w" sizes="(max-aspect-ratio: 320/381) 84vh, 100vw" alt="">
-      </picture>
-    </div>
+    <!-- Wallpaper: none; the page shows its plain background.
+         Written by `uv run tools/wallpaper.py use none`. -->
     <!-- /Wallpaper -->
     <div class="page-shell">
       <header class="site-header">

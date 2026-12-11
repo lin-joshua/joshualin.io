@@ -4,11 +4,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <!-- The page is dark before its styles load, and the browser's bar at the
-         top of a phone's screen is black, as the sky is. -->
+         top of a phone's screen is the page's gray (--background in site.css). -->
     <meta name="color-scheme" content="dark">
-    <meta name="theme-color" content="#000000">
+    <meta name="theme-color" content="#171717">
     <!-- The picture behind this page, written by tools/wallpaper.py. -->
-    <meta name="wallpaper" content="orion-nebula">
+    <meta name="wallpaper" content="none">
     <meta
       name="description"
       content="Homepage"
@@ -60,21 +60,8 @@
     <link rel="stylesheet" href="./assets/css/site.css">
   </head>
   <body>
-    <!-- Wallpaper: The Orion Nebula. Behind the words, a copy with its
-         bright light eased down (site.css, "The picture behind").
-         Written by `uv run tools/wallpaper.py use orion-nebula`. -->
-    <div class="wallpaper" style="--focus: 50% 18%; --focus-narrow: 52% 50%" aria-hidden="true">
-      <picture>
-        <source type="image/avif" srcset="./assets/images/orion-nebula-1280.avif 1280w, ./assets/images/orion-nebula-1920.avif 1920w, ./assets/images/orion-nebula-2560.avif 2560w" sizes="(max-aspect-ratio: 320/293) 110vh, 100vw">
-        <img src="./assets/images/orion-nebula-1920.jpg" srcset="./assets/images/orion-nebula-1280.jpg 1280w, ./assets/images/orion-nebula-1920.jpg 1920w, ./assets/images/orion-nebula-2560.jpg 2560w" sizes="(max-aspect-ratio: 320/293) 110vh, 100vw" alt="">
-      </picture>
-    </div>
-    <div class="wallpaper wallpaper-held" style="--focus: 50% 18%; --focus-narrow: 52% 50%" aria-hidden="true">
-      <picture>
-        <source type="image/avif" srcset="./assets/images/orion-nebula-held-1280.avif 1280w, ./assets/images/orion-nebula-held-1920.avif 1920w, ./assets/images/orion-nebula-held-2560.avif 2560w" sizes="(max-aspect-ratio: 320/293) 110vh, 100vw">
-        <img src="./assets/images/orion-nebula-held-1920.jpg" srcset="./assets/images/orion-nebula-held-1280.jpg 1280w, ./assets/images/orion-nebula-held-1920.jpg 1920w, ./assets/images/orion-nebula-held-2560.jpg 2560w" sizes="(max-aspect-ratio: 320/293) 110vh, 100vw" alt="">
-      </picture>
-    </div>
+    <!-- Wallpaper: none; the page shows its plain background.
+         Written by `uv run tools/wallpaper.py use none`. -->
     <!-- /Wallpaper -->
     <div class="page-shell">
       <header class="site-header">
@@ -84,7 +71,7 @@
         </nav>
       </header>
 
-      <main>
+      <main class="home">
         <section aria-labelledby="about-title">
           <h2 id="about-title">About</h2>
 
