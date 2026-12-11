@@ -8,6 +8,7 @@
     uv run tools/wallpaper.py use orion-nebula   show a candidate on every page
     uv run tools/wallpaper.py use orion-nebula index.html
                                                  show a candidate on some pages only
+    uv run tools/wallpaper.py use none           show no picture: the plain background, --background in site.css
     uv run tools/wallpaper.py build [NAME ...]   remake candidates' images from their originals
 
 Each candidate in WALLPAPERS is a photograph whose original is far too large
@@ -173,7 +174,19 @@ def files(name):
     ]
 
 
+# The name `use` takes for no picture: the page shows its plain background.
+NONE = "none"
+
+
 def markup(name):
+    if name == NONE:
+        return "\n".join(
+            [
+                f"    {START} none; the page shows its plain background.",
+                "         Written by `uv run tools/wallpaper.py use none`. -->",
+                f"    {END}",
+            ]
+        )
     wallpaper = WALLPAPERS[name]
     width, height = Image.open(IMAGES / f"{name}-{WIDTHS[0]}.jpg").size
     # With object-fit: cover, a window of a narrower shape than the picture
@@ -213,7 +226,7 @@ def markup(name):
 
 
 def use(name, pages):
-    missing = [path.name for path in files(name) if not path.exists()]
+    missing = [] if name == NONE else [path.name for path in files(name) if not path.exists()]
     if missing:
         sys.exit(f"{name}: not built (missing {', '.join(missing)}); run `uv run tools/wallpaper.py build {name}`")
     block = markup(name)
@@ -231,7 +244,7 @@ def use(name, pages):
         text = BLOCK.sub(lambda _: block, text)
         text = META.sub(f'<meta name="wallpaper" content="{name}">', text)
         page.write_text(text)
-        print(f"{page.name}: now shows {name}")
+        print(f"{page.name}: now shows {'no picture' if name == NONE else name}")
 
 
 def show():
@@ -246,6 +259,9 @@ def show():
         else:
             state = "built" if all(path.exists() for path in files(name)) else "not built"
         print(f"{name:18} {wallpaper.title:30} {state}")
+    bare = [page for page, value in shown.items() if value == NONE]
+    if bare:
+        print(f"{NONE:18} {'No picture':30} shown on {', '.join(bare)}")
 
 
 def main():
@@ -253,7 +269,7 @@ def main():
     commands = parser.add_subparsers(dest="command")
     commands.add_parser("list", help="list the candidates, and which page shows which (the default)")
     using = commands.add_parser("use", help="show a candidate on every page, or on the pages named")
-    using.add_argument("name", choices=WALLPAPERS)
+    using.add_argument("name", choices=[*WALLPAPERS, NONE])
     using.add_argument("pages", nargs="*", metavar="PAGE", help=f"any of {', '.join(p.name for p in PAGES)}; default: all")
     building = commands.add_parser("build", help="remake candidates' images from their originals")
     building.add_argument("names", nargs="*", metavar="NAME", help=f"any of {', '.join(WALLPAPERS)}; default: all")

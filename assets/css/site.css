@@ -103,7 +103,9 @@ body {
   font-variant-numeric: oldstyle-nums;
   line-height: var(--line);
   text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
+  /* No -webkit-font-smoothing: antialiased. On a Mac it draws light text on
+     a dark page thinner; the browser's own drawing keeps the strokes full,
+     inked like old print. */
 }
 
 /* The picture behind: a photograph, dimmed (assets/images, made by
@@ -322,18 +324,21 @@ html.wallpaper-pending .wallpaper {
 
 /* Header: the name and links. */
 
+/* The row is as tall as a 2rem button would make it, so the space from it
+   to the first heading is as on greene.sh. */
 .site-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--line);
+  min-height: 2rem;
 }
 
 .site-nav {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0 var(--line);
+  gap: 0 1.5rem;
   font-family: var(--font-caps);
   font-size: 1.125rem;
   font-weight: 500;
@@ -356,9 +361,13 @@ h1 {
   font-weight: 500;
   line-height: calc(var(--line) * 2);
   letter-spacing: 0.05em;
-  text-transform: lowercase;
+  /* Capitals, as a newspaper's masthead. */
+  text-transform: uppercase;
+  font-variant-caps: all-small-caps;
 }
 
+/* Section headings in small capitals. Essays set theirs in larger
+   capitals over a rule (essay.css). */
 h2 {
   margin: calc(var(--line) * 2) 0 var(--line);
   font-family: var(--font-caps);
@@ -366,6 +375,9 @@ h2 {
   font-weight: 400;
   line-height: var(--line);
   letter-spacing: 0.125em;
+  /* Alegreya SC draws lowercase letters as small capitals. Its copy here
+     cannot turn capitals into small ones (all-small-caps), so the heading
+     is lowercased instead, and every letter is a small capital. */
   text-transform: lowercase;
 }
 
@@ -374,12 +386,23 @@ h2 {
   margin-top: 0;
 }
 
+/* Paragraphs are set as in a book: justified, with words hyphenated
+   (the pages say lang="en", which hyphens: auto needs) so the gaps between
+   words stay even, and no line left with a single word. */
 p {
   margin: 0;
+  text-align: justify;
+  hyphens: auto;
+  text-wrap: pretty;
 }
 
 p + p {
   margin-top: var(--line);
+}
+
+/* On the home page, short paragraphs read better ragged on the right. */
+.home p {
+  text-align: left;
 }
 
 ul {
@@ -487,7 +510,7 @@ blockquote.epigraph + blockquote.epigraph {
 a {
   color: inherit;
   text-decoration: underline;
-  text-decoration-thickness: 1px;
+  text-decoration-thickness: 1.5px;
   text-underline-offset: 3px;
   transition: opacity 160ms ease;
 }
