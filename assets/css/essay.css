@@ -1,0 +1,361 @@
+/* Essays (essays/*.html, made from essays/_template.html): what a long piece
+   of writing needs beyond site.css. The type follows Ryan Greene's essays
+   (greene.sh): paragraphs set as in a book, sections under ruled capitals,
+   notes in the margin, math, figures, code, a citation and references.
+   Every vertical space is a multiple of --line, as in site.css. */
+
+:root {
+  --font-code: "Courier Prime", ui-monospace, Menlo, monospace;
+  --rule: 1.5px;
+  --code-background: #24292e;
+  --code-border: #444c56;
+}
+
+/* The essay's header: title, subtitle, author and dates. */
+
+.essay-header {
+  margin: calc(var(--line) * 2) 0;
+}
+
+.essay-header .subtitle {
+  margin: calc(var(--line) / 2) 0;
+  font-size: 1.25rem;
+  line-height: calc(var(--line) * 2);
+  text-align: left;
+}
+
+.essay-meta {
+  font-size: 0.875rem;
+  /* Dates in lining figures, so they read as data. */
+  font-variant-numeric: lining-nums;
+  text-align: left;
+}
+
+/* The text. */
+
+/* Parts in spaced capitals over a thin rule, as a broadsheet's. The padding
+   less the rule's width keeps the text below on the line grid. */
+.essay-content h2 {
+  padding: var(--line) 0 calc(var(--line) - var(--rule));
+  border-bottom: var(--rule) solid var(--text);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  font-variant-caps: titling-caps;
+}
+
+.essay-content p {
+  margin-top: var(--line);
+  hyphenate-limit-chars: 3;
+}
+
+/* A new paragraph is marked by an indent, not by a blank line, except the
+   first after a heading, a rule or anything that is not a paragraph. */
+.essay-content p + p {
+  margin-top: 0;
+  text-indent: 3ch;
+}
+
+.essay-content h3 {
+  margin: calc(var(--line) * 2) 0 var(--line);
+  font-family: var(--font-caps);
+  font-size: 1.25rem;
+  font-weight: 400;
+  line-height: var(--line);
+  letter-spacing: 0.125em;
+  text-transform: lowercase; /* small capitals in Alegreya SC (site.css, h2) */
+}
+
+.essay-content h4 {
+  margin: var(--line) 0;
+  font-size: 1rem;
+  font-style: italic;
+  font-weight: inherit;
+}
+
+.essay-content strong {
+  font-weight: 700;
+}
+
+/* A name the essay gives to one of its own ideas or parts, set in small
+   capitals: <span class="name">Part One</span>. */
+.essay-content .name,
+.essay-content abbr {
+  font-family: var(--font-caps);
+  font-size: 1.125em;
+  letter-spacing: 0.075em;
+  text-transform: lowercase; /* small capitals in Alegreya SC (site.css, h2) */
+  text-decoration: none;
+}
+
+.essay-content sup {
+  font-size: 0.75em;
+  line-height: 0;
+  vertical-align: super;
+}
+
+/* Lists. Bullets come from site.css; numbered lists count 1., 2., and
+   1.1. inside another. */
+
+.essay-content ul,
+.essay-content ol {
+  margin: calc(var(--line) / 2) 0 var(--line);
+}
+
+.essay-content li {
+  text-align: left;
+  hyphens: auto;
+  text-wrap: pretty;
+}
+
+.essay-content ol {
+  counter-reset: item;
+  padding: 0;
+  list-style: none;
+}
+
+/* Inside another, the numbers are longer (2.1.) and need more room. */
+.essay-content li ol li {
+  padding-left: 3.5ch;
+}
+
+.essay-content li ol li::before {
+  width: 3.5ch;
+  margin-left: -3.5ch;
+}
+
+.essay-content ol li {
+  padding-left: 2ch;
+}
+
+.essay-content ol li::before {
+  content: counters(item, ".") ".";
+  counter-increment: item;
+  display: inline-block;
+  width: 2ch;
+  margin-left: -2ch;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.essay-content li ul,
+.essay-content li ol {
+  margin: 0;
+  padding-left: 2ch;
+}
+
+/* A quotation in the text (the epigraph uses site.css's blockquote). */
+.essay-content blockquote p + p {
+  text-indent: 0;
+  margin-top: var(--line);
+}
+
+/* A section break: a rule with a fleuron on it. */
+.essay-content hr {
+  position: relative;
+  height: var(--line);
+  margin: calc(var(--line) * 1.5) 0;
+  border: none;
+}
+
+.essay-content hr::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--line) / 2);
+  left: 0;
+  width: 100%;
+  border-top: var(--rule) solid var(--text);
+}
+
+.essay-content hr::after {
+  content: "❧";
+  position: absolute;
+  top: 0;
+  left: calc(50% - 1ch);
+  width: 2ch;
+  background: var(--background);
+  font-size: 2rem;
+  text-align: center;
+}
+
+/* Notes in the margin. In the page each <aside> follows the paragraph it
+   belongs to. On a narrow window it stays there, a small paragraph with a
+   fleuron before it. On a wide one, where the browser can place it beside
+   that paragraph (CSS anchor positioning; essay.js joins each note to its
+   paragraph and sets html.margin-notes), it moves into the right margin. */
+
+.essay-content aside {
+  margin: var(--line) 0;
+  font-size: 0.875rem;
+  line-height: var(--line);
+  text-align: left;
+}
+
+.essay-content aside p {
+  display: inline;
+  margin: 0;
+  text-align: inherit;
+  text-indent: 0;
+}
+
+.essay-content aside p + p {
+  display: block;
+  margin-top: var(--line);
+}
+
+.essay-content aside::before {
+  content: "❧";
+  margin-right: 0.5ch;
+  font-size: 1rem;
+}
+
+.page-shell {
+  position: relative;
+}
+
+@media screen and (min-width: 112ch) {
+  html.margin-notes .essay-content aside {
+    position: absolute;
+    top: anchor(top);
+    left: 100%;
+    width: 20ch;
+    margin: 0;
+  }
+
+  html.margin-notes .essay-content aside::before {
+    content: none;
+  }
+
+  /* The paragraph the note interrupts in the source goes on as one. */
+  html.margin-notes .essay-content p + aside + p {
+    margin-top: 0;
+    text-indent: 3ch;
+  }
+}
+
+/* Figures: a picture with its caption. Photographs and SVGs are dimmed a
+   little, so they do not glare on the dark page. */
+
+.essay-content figure {
+  margin: calc(var(--line) * 2) 3ch;
+}
+
+.essay-content figure > :first-child {
+  margin-top: 0;
+}
+
+.essay-content img,
+.essay-content video {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: brightness(0.8);
+}
+
+.essay-content figcaption {
+  margin-top: var(--line);
+  text-align: left;
+}
+
+/* Tables. */
+
+.essay-content table {
+  display: block;
+  width: 100%;
+  margin: calc(var(--line) / 2) 0 calc(var(--line) * 1.5);
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.essay-content th,
+.essay-content td {
+  padding: calc(var(--line) / 2) 0.5ch;
+  line-height: var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.essay-content th {
+  font-family: var(--font-caps);
+  font-size: 1.125em;
+  font-weight: 500;
+  letter-spacing: 0.075em;
+  text-transform: lowercase; /* small capitals in Alegreya SC (site.css, h2) */
+}
+
+.essay-content thead tr:last-child th {
+  border-bottom: var(--rule) solid var(--text);
+}
+
+/* Code: in Courier Prime, a block in a box. */
+
+.essay-content code,
+.essay-content pre {
+  font-family: var(--font-code);
+  font-weight: 400;
+}
+
+.essay-content code {
+  font-size: 0.95em;
+  letter-spacing: -0.025em;
+}
+
+.essay-content pre {
+  margin: var(--line) 0;
+  padding: calc(var(--line) * 0.75) 1.5ch;
+  overflow-x: auto;
+  border: var(--rule) solid var(--code-border);
+  border-radius: 0.25rem;
+  background: var(--code-background);
+  line-height: var(--line);
+  white-space: pre;
+  tab-size: 4;
+}
+
+.essay-content pre code {
+  font-size: 0.875rem;
+}
+
+/* Math (KaTeX, assets/vendor/katex). Inline math at the size of the text;
+   a wide display scrolls rather than overflowing the column. */
+
+.essay-content :not(.katex-display) > .katex {
+  font-size: 1em;
+}
+
+.essay-content .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+/* The references: each entry hangs, without a bullet. */
+.essay-content .references li {
+  padding-left: 3ch;
+  text-indent: -3ch;
+}
+
+.essay-content .references li::before {
+  content: none;
+}
+
+.essay-content .references li + li {
+  margin-top: calc(var(--line) / 2);
+}
+
+/* Printed, an essay is black on white, without the menu. */
+@media print {
+  :root {
+    --background: #fff;
+    --text: #000;
+    --code-background: #f7f7f5;
+    --code-border: #d8d5cd;
+  }
+
+  .site-header {
+    display: none;
+  }
+
+  .essay-content img,
+  .essay-content video {
+    filter: none;
+  }
+}

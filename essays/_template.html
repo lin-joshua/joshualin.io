@@ -1,0 +1,225 @@
+<!doctype html>
+<!--
+  The template for an essay. To start one:
+
+    cp essays/_template.html essays/<short-title>.html
+
+  then replace everything marked TODO, and delete the parts you do not use.
+  Each part below shows one of the things an essay can hold, with a comment
+  on how to write it. The styles are in assets/css/essay.css.
+
+  This file's name starts with an underscore, so GitHub Pages does not
+  publish it; a copy named without one is published at
+  /essays/<short-title>.html.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- The page is dark before its styles load, and the browser's bar at the
+         top of a phone's screen is the page's gray (--background in site.css). -->
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#171717">
+    <!-- Essays show no picture behind them. -->
+    <meta name="wallpaper" content="none">
+    <!-- TODO: one sentence on what the essay is about; search engines and
+         link previews show it. -->
+    <meta name="description" content="TODO: the subtitle, or one sentence on the essay.">
+    <meta name="author" content="Joshua Lin">
+    <!-- TODO: the title. -->
+    <title>TODO: Title · Joshua Lin</title>
+    <!-- Hide the browser's scrollbar before the first paint; assets/js/scrollbar.js draws a slim one. -->
+    <script>document.documentElement.classList.add("custom-scrollbar");</script>
+    <script>
+      // Arriving from another page of the site (wallpaper.js marks the time
+      // a link was followed), the words sweep in (site.css).
+      try {
+        var left = Number(sessionStorage.getItem("left-page"));
+        sessionStorage.removeItem("left-page");
+        sessionStorage.removeItem("left-wallpaper");
+        if (Date.now() - left < 10000) document.documentElement.classList.add("is-arriving");
+      } catch (error) {}
+      window.addEventListener("pagereveal", function (event) {
+        if (event.viewTransition) document.documentElement.classList.remove("is-arriving");
+      });
+    </script>
+    <script src="../assets/js/scrollbar.js" defer></script>
+    <script src="../assets/js/wallpaper.js" defer></script>
+    <!-- Math: KaTeX, then the essay's own script, which runs it. -->
+    <script src="../assets/vendor/katex/katex.min.js" defer></script>
+    <script src="../assets/vendor/katex/auto-render.min.js" defer></script>
+    <script src="../assets/js/essay.js" defer></script>
+    <link rel="icon" href="../favicon.ico" sizes="32x32">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+    <link rel="preload" href="../assets/fonts/alegreya/alegreya-normal-400-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../assets/fonts/alegreya/alegreya-sc-normal-500-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../assets/css/fonts.css">
+    <link rel="stylesheet" href="../assets/css/site.css">
+    <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+    <link rel="stylesheet" href="../assets/css/essay.css">
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="site-header">
+        <nav class="site-nav" aria-label="Site links">
+          <a href="../">Joshua Lin</a>
+          <a href="../anthology.html">Anthology</a>
+        </nav>
+      </header>
+
+      <!-- The essay's header: the title, a subtitle of one line, and the
+           author and dates. Give each date as it reads and, in datetime, as
+           YYYY-MM-DD. Delete the "Updated" part until there is an update. -->
+      <header class="essay-header">
+        <h1>TODO: Title</h1>
+        <p class="subtitle">TODO: A subtitle that says, in one line, what the essay is about.</p>
+        <p class="essay-meta">
+          <span>Joshua Lin</span><span aria-hidden="true"> · </span><span>Published </span><time datetime="2026-01-01">January 1, 2026</time><span aria-hidden="true"> · </span><span>Updated </span><time datetime="2026-01-02">January 2, 2026</time>
+        </p>
+      </header>
+
+      <main>
+        <article class="essay-content">
+          <!-- An epigraph: a short quotation the essay opens with. The
+               quotation marks are added for you. -->
+          <blockquote>
+            <p>TODO: A quotation that sets the essay's theme.</p>
+            <footer><span class="author">TODO: Author</span>, <cite>TODO: Work</cite></footer>
+          </blockquote>
+
+          <!-- The abstract: a paragraph or two that give the whole argument,
+               so a reader who stops here knows what the essay claims. -->
+          <h2 id="abstract">Abstract</h2>
+          <p>
+            TODO: The question, why it matters, and the answer the essay gives. Paragraphs are
+            justified and hyphenated, and each one after the first in a run starts with an indent
+            instead of a blank line, as in a book.
+          </p>
+          <p>
+            TODO: How the essay is laid out. A name the essay gives to one of its own parts or
+            ideas is set in small capitals: <span class="name">Part One</span> argues the first
+            point, and <span class="name">Part Two</span> the second.
+          </p>
+
+          <!-- The parts. Each <h2> is a part, set in ruled capitals; each <h3> a
+               section of it, in small capitals; an <h4>, rarely needed, is
+               italic. Give each heading an id, so it can be linked to. -->
+          <h2 id="part-one">Part One: TODO</h2>
+
+          <h3 id="part-one-first-section">TODO: First Section</h3>
+          <p>
+            TODO: Text, with <em>emphasis</em>, a <strong>term</strong> at the place it is defined,
+            and a <a href="https://example.com">link</a>. Math goes inside dollar signs, as TeX:
+            the loss is $\mathcal{L}(\theta) = -\mathbb{E}_{x \sim p}[\log q_\theta(x)]$. A dollar
+            sign meant as money goes in a span that math leaves alone: it cost
+            <span class="no-math">$5</span>.
+          </p>
+          <p>
+            TODO: A longer equation goes on its own line between double dollar signs:
+          </p>
+          $$
+          H(p) = -\sum_{x} p(x) \log_2 p(x)
+          $$
+          <!-- A note in the margin: put an <aside> right after the paragraph
+               it is about. On a wide window it sits in the right margin
+               beside that paragraph; on a narrow one it stays here, small,
+               after a fleuron. Keep notes short, so they do not run into the
+               next one. -->
+          <aside>
+            <p>TODO: A side remark that would interrupt the text: a definition, a caveat, a source.</p>
+          </aside>
+          <p>
+            TODO: The paragraph after a note goes on as if the note were not there.
+          </p>
+
+          <h3 id="part-one-second-section">TODO: Second Section</h3>
+          <p>TODO: A list follows a sentence that introduces it:</p>
+          <ul>
+            <li><strong>TODO: First item:</strong> what it is.</li>
+            <li><strong>TODO: Second item:</strong> what it is.</li>
+          </ul>
+          <p>TODO: Steps in order are numbered:</p>
+          <ol>
+            <li>TODO: The first step.</li>
+            <li>TODO: The second step, which has parts:
+              <ol>
+                <li>TODO: A part, numbered 2.1.</li>
+                <li>TODO: Another, numbered 2.2.</li>
+              </ol>
+            </li>
+          </ol>
+
+          <!-- A figure: a picture and its caption. Put the picture in
+               essays/<short-title>/ beside the essay, and say in alt what it
+               shows. -->
+          <figure>
+            <img src="../favicon.svg" alt="TODO: What the picture shows, for readers who cannot see it." loading="lazy" decoding="async">
+            <figcaption>TODO: What the reader should see in the figure, and where it comes from.</figcaption>
+          </figure>
+
+          <!-- A table: a heading row in <thead>, ruled below. -->
+          <table>
+            <thead>
+              <tr><th>TODO: Model</th><th>TODO: Size</th><th>TODO: Result</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>TODO</td><td>1.3B</td><td>0.82</td></tr>
+              <tr><td>TODO</td><td>7B</td><td>0.91</td></tr>
+            </tbody>
+          </table>
+
+          <!-- A quotation in the text, longer than a sentence. -->
+          <blockquote>
+            <p>TODO: The quoted passage.</p>
+            <footer><span class="author">TODO: Author</span>, <cite>TODO: Work</cite></footer>
+          </blockquote>
+
+          <h2 id="part-two">Part Two: TODO</h2>
+          <p>
+            TODO: Code inside a sentence is <code>written like this</code>. A block of code goes in
+            &lt;pre&gt;&lt;code&gt;, with &lt; and &amp; written as &amp;lt; and &amp;amp;:
+          </p>
+          <pre><code>import numpy as np
+
+rng = np.random.default_rng(seed=0)
+x = rng.random(1_000)</code></pre>
+
+          <!-- A break inside a part, where the thought turns, without a new
+               heading: a rule with a fleuron. -->
+          <hr>
+          <p>TODO: The text after a break starts without an indent.</p>
+
+          <!-- The closing parts. Delete those you do not need. -->
+          <h2 id="related-work">Related Work</h2>
+          <p>TODO: The work this builds on or argues with, and how this essay differs.</p>
+
+          <h2 id="conclusion">Conclusion</h2>
+          <p>TODO: The argument in brief, and what follows from it.</p>
+
+          <h2 id="acknowledgements">Acknowledgements</h2>
+          <p>TODO: Thanks to the people who read drafts or helped.</p>
+
+          <!-- How to cite the essay, as BibTeX. -->
+          <h2 id="citation">Citation</h2>
+          <pre><code>@article{lin2026todo,
+  title   = {TODO: Title},
+  author  = {Lin, Joshua},
+  journal = {joshualin.io},
+  year    = {2026},
+  month   = {January},
+  url     = {https://joshualin.io/essays/TODO.html}
+}</code></pre>
+
+          <!-- The references, one to an item, in order of the authors'
+               names: authors, "title," where it appeared (year). -->
+          <h2 id="references">References</h2>
+          <ul class="references">
+            <li>TODO: Author One and Author Two. <a href="https://example.com">“Title of the Paper.”</a> Venue (2026).</li>
+            <li>TODO: Author Three. <i>Title of the Book</i>. Publisher (2026).</li>
+          </ul>
+        </article>
+      </main>
+    </div>
+  </body>
+</html>
