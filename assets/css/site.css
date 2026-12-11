@@ -204,24 +204,26 @@ html.wallpaper-pending .wallpaper {
   }
 }
 
-/* The words change in one sweep from left to right. A soft edge crosses the
-   column: the old page's words give way behind it, the new page's come in
-   behind it, and both drift a few pixels to the right as it passes, so the
-   eye follows one motion rather than an exit and an entrance. The sweep
-   eases in and out, and takes under half a second.
+/* From page to page: ink. The menu at the top is the same on every page,
+   so it stays where it is. Below it, the old page's words lift off the
+   paper: they fade, blur a little and rise a few pixels, quickly. The new
+   page's words come up through the paper behind them, out of focus at
+   first, and settle into place. Both move the same way, upwards, so the
+   eye follows one motion rather than an exit and an entrance. The whole
+   change takes about half a second.
 
    Where the browser can show both pages at once (a cross-document view
-   transition), the column of each page is captured on its own ("page"), and
-   the picture behind (the root) does not move. Elsewhere only the new page's
-   words sweep in; a line in the page's <head> tells the two apart
-   (html.is-arriving stays only without a view transition). */
+   transition), the menu ("masthead") and the rest of the column ("page")
+   are captured on their own, and the picture behind, if any (the root),
+   does not move. Elsewhere the new page's words only fade in; a line in the
+   page's <head> tells the two apart (html.is-arriving stays only without a
+   view transition). They do not blur or move there, because a filter or a
+   transform on the column would carry the notes in an essay's margin with
+   it. */
 :root {
-  --sweep: 460ms;
-  --sweep-ease: cubic-bezier(0.65, 0, 0.35, 1);
-  /* The mask is 2.5 times the column's width, so its soft edge, a quarter
-     of the column wide, starts beyond the column's left and ends beyond its
-     right. */
-  --sweep-size: 250% 100%;
+  --turn: 560ms;
+  --lift: 220ms;
+  --settle-ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -233,9 +235,10 @@ html.wallpaper-pending .wallpaper {
     view-transition-name: page;
   }
 
-  /* The picture: the old page's fades out over the new page's, so that the
-     change in how far down the light is held behind the words (as far as
-     each page's text runs) is not seen, nor a change of picture. */
+  .site-header {
+    view-transition-name: masthead;
+  }
+
   ::view-transition-old(root),
   ::view-transition-new(root),
   ::view-transition-old(page),
@@ -243,9 +246,12 @@ html.wallpaper-pending .wallpaper {
     mix-blend-mode: normal;
   }
 
+  /* The picture: the old page's fades out over the new page's, so that the
+     change in how far down the light is held behind the words (as far as
+     each page's text runs) is not seen, nor a change of picture. */
   ::view-transition-old(root) {
     z-index: 1;
-    animation: picture-fade var(--sweep) linear both;
+    animation: picture-fade var(--turn) linear both;
   }
 
   ::view-transition-new(root) {
@@ -259,52 +265,57 @@ html.wallpaper-pending .wallpaper {
     animation-duration: 900ms;
   }
 
+  /* The menu changes only in which item is the current page: the two
+     simply cross. */
+  ::view-transition-group(masthead) {
+    animation-duration: var(--lift);
+  }
+
+  /* The pages are of different lengths. Each is drawn at its own size from
+     the top, rather than stretched to the other's. */
   ::view-transition-group(page) {
-    animation-duration: var(--sweep);
-    animation-timing-function: var(--sweep-ease);
+    animation: none;
+  }
+
+  ::view-transition-old(page),
+  ::view-transition-new(page) {
+    height: auto;
+    object-fit: none;
+    object-position: top;
   }
 
   ::view-transition-old(page) {
-    mask-image: linear-gradient(90deg, transparent 45%, #000 55%);
-    mask-size: var(--sweep-size);
-    mask-repeat: no-repeat;
-    animation: sweep var(--sweep) var(--sweep-ease) both, drift-out var(--sweep) var(--sweep-ease) both;
+    animation: ink-lift var(--lift) ease-in both;
   }
 
   ::view-transition-new(page) {
-    mask-image: linear-gradient(90deg, #000 45%, transparent 55%);
-    mask-size: var(--sweep-size);
-    mask-repeat: no-repeat;
-    animation: sweep var(--sweep) var(--sweep-ease) both, drift-in var(--sweep) var(--sweep-ease) both;
+    animation: ink-settle var(--turn) var(--settle-ease) 80ms both;
   }
 
-  html.is-arriving .page-shell {
-    mask-image: linear-gradient(90deg, #000 45%, transparent 55%);
-    mask-size: var(--sweep-size);
-    mask-repeat: no-repeat;
-    animation: sweep var(--sweep) var(--sweep-ease) both, drift-in var(--sweep) var(--sweep-ease) both;
+  html.is-arriving .page-shell > :not(.site-header) {
+    animation: ink-fade var(--turn) var(--settle-ease) both;
   }
 }
 
-/* The soft edge moves from beyond the column's left to beyond its right. */
-@keyframes sweep {
-  from {
-    mask-position: 100% 0;
-  }
+@keyframes ink-lift {
   to {
-    mask-position: 0 0;
+    opacity: 0;
+    filter: blur(2px);
+    translate: 0 -4px;
   }
 }
 
-@keyframes drift-out {
-  to {
-    translate: 12px 0;
-  }
-}
-
-@keyframes drift-in {
+@keyframes ink-settle {
   from {
-    translate: -12px 0;
+    opacity: 0;
+    filter: blur(6px);
+    translate: 0 6px;
+  }
+}
+
+@keyframes ink-fade {
+  from {
+    opacity: 0;
   }
 }
 

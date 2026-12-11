@@ -19,7 +19,7 @@
     <script>
       // Arriving from another page of the site (wallpaper.js marks the time
       // a link was followed, and the picture that page showed), the words
-      // sweep in. If the picture is the one the last page showed, it is
+      // come in. If the picture is the one the last page showed, it is
       // there at once; otherwise, as on a first visit, it fades in once it
       // is ready (site.css, "The picture behind"; wallpaper.js ends the wait,
       // or this, after 4 seconds).
@@ -41,8 +41,8 @@
         }
         setTimeout(function () { document.documentElement.classList.remove("wallpaper-pending"); }, 4000);
       }
-      // With a view transition, the browser sweeps the words in itself
-      // (site.css); the page's own sweep is only for browsers without one.
+      // With a view transition, the browser changes the words itself
+      // (site.css); the page's own fade is only for browsers without one.
       window.addEventListener("pagereveal", function (event) {
         if (event.viewTransition) document.documentElement.classList.remove("is-arriving");
       });

@@ -8,7 +8,7 @@
 //
 // Following a link to another page of the site, the page marks the time,
 // and the picture it shows, in sessionStorage; the next page's <head> reads
-// them and sweeps its words in. If the next page shows the same picture,
+// them and brings its words in. If the next page shows the same picture,
 // the picture is there at once, as the browser already has it; if not, the
 // new picture fades in once it is ready, as on a first visit, while the old
 // one fades out over it (html.wallpaper-changing).

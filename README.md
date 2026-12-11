@@ -205,20 +205,21 @@ page shows its picture at once on the way back.
 
 ### From page to page
 
-Following a link to another page of the site, the picture stays where it
-is and the words change in one sweep from left to right. A soft edge
-crosses the column: the old page's words give way behind it and the new
-page's come in behind it, while both drift 12 pixels to the right. The
-sweep eases in and out and takes 460 ms (`site.css`, "From page to page").
-Where the browser can show both pages at once (a cross-document view
-transition), the column of each page is captured on its own and the
-picture behind it does not move; the old page's picture fades out over the
+Following a link to another page of the site, the menu and the picture
+stay where they are, and the words change like ink. The old page's words
+lift off the paper: they fade, blur a little and rise 4 pixels in 220 ms.
+The new page's words come up through the paper behind them, blurred at
+first, and settle into place over 560 ms. Both move upwards, so the eye
+follows one motion (`site.css`, "From page to page"). This needs a
+browser that can show both pages at once (a cross-document view
+transition): the menu and the rest of the column of each page are
+captured on their own, and the picture behind does not move; the old page's picture fades out over the
 new one, so that the change in how far down the light is held behind the
 words is not seen. Where the two pages show different pictures, the new
 one fades in once it is ready, as on a first visit, and the old one fades
 out over it as slowly (900 ms), so one picture dissolves into the other.
 The link marks which picture the old page showed, beside the time, so the
-next page's `<head>` can tell. Elsewhere only the new page's words sweep in: following
+next page's `<head>` can tell. Elsewhere the new page's words only fade in: following
 a link, the page marks the time in `sessionStorage` (`wallpaper.js`), and
 the line in the next page's `<head>` reads it before the page is first
 shown. A new page of the site needs the same line. With reduced motion the
