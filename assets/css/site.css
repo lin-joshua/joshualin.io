@@ -292,8 +292,11 @@ html.wallpaper-pending .wallpaper {
     animation: ink-settle var(--turn) var(--settle-ease) 80ms both;
   }
 
+  /* Not --settle-ease: on opacity alone that curve shows most of the words
+     in the first 100ms, which after the old page's cut reads as no
+     transition at all. ease-out spreads the fade over the whole turn. */
   html.is-arriving .page-shell > :not(.site-header) {
-    animation: ink-fade var(--turn) var(--settle-ease) both;
+    animation: ink-fade var(--turn) ease-out both;
   }
 }
 

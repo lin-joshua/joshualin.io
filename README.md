@@ -223,7 +223,11 @@ next page's `<head>` can tell. Elsewhere the new page's words only fade in: foll
 a link, the page marks the time in `sessionStorage` (`wallpaper.js`), and
 the line in the next page's `<head>` reads it before the page is first
 shown. A new page of the site needs the same line. With reduced motion the
-page changes at once.
+page changes at once. In Safari, and in every browser on an iPhone, going
+back or forward also changes the page at once: Safari slides the pages
+itself for a swipe back, and the ink would then play the same change a
+second time (the same line skips the view transition). Chrome shows only an
+arrow for the swipe, so there the ink plays as for a link.
 
 ## Design
 
