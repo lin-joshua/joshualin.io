@@ -43,8 +43,22 @@
       }
       // With a view transition, the browser changes the words itself
       // (site.css); the page's own fade is only for browsers without one.
+      // In Safari, back and forward have no view transition: on an iPhone or
+      // a Mac it slides the pages itself for a swipe back, and the ink would
+      // then play the same change again. Chrome shows only an arrow for the
+      // swipe, so it keeps the ink. GestureEvent is found only in WebKit,
+      // which every browser on an iPhone uses. A page restored as it was left
+      // shows pageshow (persisted) before pagereveal.
+      var restored = false;
+      window.addEventListener("pageshow", function (event) { restored = event.persisted; });
       window.addEventListener("pagereveal", function (event) {
-        if (event.viewTransition) document.documentElement.classList.remove("is-arriving");
+        if (!event.viewTransition) return;
+        document.documentElement.classList.remove("is-arriving");
+        if (!("GestureEvent" in window)) return;
+        var traversed = window.navigation && navigation.activation
+          ? navigation.activation.navigationType === "traverse"
+          : restored || performance.getEntriesByType("navigation")[0].type === "back_forward";
+        if (traversed) event.viewTransition.skipTransition();
       });
     </script>
     <script src="./assets/js/scrollbar.js" defer></script>
