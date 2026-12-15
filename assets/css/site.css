@@ -306,6 +306,29 @@ html.wallpaper-pending .wallpaper {
     }
   }
 
+  /* On an iPhone or an iPad, Safari draws a view transition only above its
+     floating toolbar, and shows the page behind the toolbar only once the
+     transition is over. So there the transition only lifts the old words,
+     and shows none of the new page; the page's own fade then brings in the
+     new words everywhere at once (the line in each page's <head> holds it,
+     html.ink-waiting, until the transition is over). The picture's fade
+     ends with the lift, so the new words are not kept waiting, except where
+     the picture changes (above, 900ms). */
+  @supports (-webkit-touch-callout: none) {
+    ::view-transition-new(page) {
+      animation: none;
+      opacity: 0;
+    }
+
+    ::view-transition-old(root) {
+      animation-duration: var(--lift);
+    }
+  }
+
+  html.is-arriving.ink-waiting .page-shell > :not(.site-header) {
+    animation-play-state: paused;
+  }
+
   /* Not --settle-ease: on opacity alone that curve shows most of the words
      in the first 100ms, which after the old page's cut reads as no
      transition at all. ease-out spreads the fade over the whole turn. */

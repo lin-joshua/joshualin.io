@@ -212,7 +212,10 @@ The new page's words come up through the paper behind them, blurred at
 first, and settle into place over 560 ms. Both move upwards, so the eye
 follows one motion (`site.css`, "From page to page"). On a touch screen
 the words fade and move without the blur: blurring each whole page on
-every frame made phones drop frames. This needs a
+every frame made phones drop frames. On an iPhone or an iPad, Safari draws
+the change only above its floating toolbar, so the words behind it would
+appear only at the end: there the old words lift off first, and then the
+new page's words fade in everywhere at once. This needs a
 browser that can show both pages at once (a cross-document view
 transition): the menu and the rest of the column of each page are
 captured on their own, and the picture behind does not move; the old page's picture fades out over the

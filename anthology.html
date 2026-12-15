@@ -46,11 +46,24 @@
       // swipe, so it keeps the ink. GestureEvent is found only in WebKit,
       // which every browser on an iPhone uses. A page restored as it was left
       // shows pageshow (persisted) before pagereveal.
+      //
+      // On an iPhone or an iPad (WebKit with -webkit-touch-callout), a view
+      // transition is drawn only above Safari's floating toolbar, so words
+      // behind the toolbar would appear only at its end. There it only lifts
+      // the old words (site.css), and the page's own fade brings in the new
+      // ones, held (ink-waiting) until the transition is over.
       var restored = false;
+      var underToolbar = CSS.supports("-webkit-touch-callout", "none") && "onpagereveal" in window;
+      if (underToolbar) document.documentElement.classList.add("ink-waiting");
       window.addEventListener("pageshow", function (event) { restored = event.persisted; });
       window.addEventListener("pagereveal", function (event) {
-        if (!event.viewTransition) return;
-        document.documentElement.classList.remove("is-arriving");
+        var root = document.documentElement;
+        if (!event.viewTransition) {
+          root.classList.remove("ink-waiting");
+          return;
+        }
+        if (!underToolbar) root.classList.remove("is-arriving");
+        event.viewTransition.finished.finally(function () { root.classList.remove("ink-waiting"); });
         if (!("GestureEvent" in window)) return;
         var traversed = window.navigation && navigation.activation
           ? navigation.activation.navigationType === "traverse"
