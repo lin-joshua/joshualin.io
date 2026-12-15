@@ -292,6 +292,20 @@ html.wallpaper-pending .wallpaper {
     animation: ink-settle var(--turn) var(--settle-ease) 80ms both;
   }
 
+  /* On a touch screen the words fade and move without the blur. Each page
+     is captured whole: the anthology is about 1200 by 3900 pixels on a
+     phone, and blurring that and the other page on every frame makes a
+     phone's graphics chip drop frames. Fading and moving them is cheap. */
+  @media (pointer: coarse) {
+    ::view-transition-old(page) {
+      animation-name: ink-lift-sharp;
+    }
+
+    ::view-transition-new(page) {
+      animation-name: ink-settle-sharp;
+    }
+  }
+
   /* Not --settle-ease: on opacity alone that curve shows most of the words
      in the first 100ms, which after the old page's cut reads as no
      transition at all. ease-out spreads the fade over the whole turn. */
@@ -312,6 +326,20 @@ html.wallpaper-pending .wallpaper {
   from {
     opacity: 0;
     filter: blur(6px);
+    translate: 0 6px;
+  }
+}
+
+@keyframes ink-lift-sharp {
+  to {
+    opacity: 0;
+    translate: 0 -4px;
+  }
+}
+
+@keyframes ink-settle-sharp {
+  from {
+    opacity: 0;
     translate: 0 6px;
   }
 }

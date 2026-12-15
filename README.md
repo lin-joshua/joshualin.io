@@ -210,7 +210,9 @@ stay where they are, and the words change like ink. The old page's words
 lift off the paper: they fade, blur a little and rise 4 pixels in 220 ms.
 The new page's words come up through the paper behind them, blurred at
 first, and settle into place over 560 ms. Both move upwards, so the eye
-follows one motion (`site.css`, "From page to page"). This needs a
+follows one motion (`site.css`, "From page to page"). On a touch screen
+the words fade and move without the blur: blurring each whole page on
+every frame made phones drop frames. This needs a
 browser that can show both pages at once (a cross-document view
 transition): the menu and the rest of the column of each page are
 captured on their own, and the picture behind does not move; the old page's picture fades out over the
